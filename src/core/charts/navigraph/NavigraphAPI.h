@@ -57,7 +57,7 @@ public:
     std::unique_ptr<img::Image> getTileFromURL(const std::string &url, bool &cancel);
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::filesystem::path cacheDirectory;
     std::shared_ptr<OIDCClient> oidc;
     std::shared_ptr<nlohmann::json> airportJson;

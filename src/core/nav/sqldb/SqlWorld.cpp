@@ -216,7 +216,7 @@ std::shared_ptr<world::Region> SqlWorld::getRegion(const std::string &code)
     if (regions.find(code) == regions.end()) {
         // this really should not happen, since the regions table should have been pre-populated
         // with all the region codes at startup. it suggests a malformed database. fix and continue.
-        LOGW(fmt::format("Region code %s is not in index, suggest rebuilding NAV database", code.c_str());
+        LOGW(fmt::format("Region code {} is not in index, suggest rebuilding NAV database", code.c_str());
         regions[code] = std::make_shared<world::Region>(code);
     }
     return regions[code];

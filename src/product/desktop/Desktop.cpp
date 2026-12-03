@@ -15,15 +15,22 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <memory>
-#include <thread>
-#include <iostream>
+
 #include "Settings.h"
 #include "sim/mock/MockSimDriver.h"
 #include "ui/glfw/GlfwUiDriver.h"
 #include "AviTabCore.h"
 #include "Logger.h"
 #include "platform/CrashHandler.h"
+#include "platform/Platform.h"
+#include <fmt/core.h>
+#include <memory>
+#include <thread>
+#include <iostream>
+
+const char *defaultLogFilter[] = {
+    "F2", "F2", "F1", "F1", "F", ""
+};
 
 int main() {
     crash::registerHandler([] () {return 0;});
@@ -32,9 +39,8 @@ int main() {
         // Using the heap so we can debug destructors with log messages
         auto simDriver = std::make_shared<MockSimDriver>();
 
-        logger::setStdOut(true);
-        logger::init(simDriver->getDataRootPath());
-        LOGD(fmt::format("Main thread has id %d", std::this_thread::get_id());
+        logger::configure(simDriver->getDataRootPath(), defaultLogFilter);
+        LOGD(fmt::format("Main thread has id {}", platform::getThreadID()));
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
         auto settings = std::make_shared<avitab::Settings>(fname);
@@ -91,10 +97,10 @@ int main() {
         uiDriver.reset();
         simDriver.reset();
     } catch (const std::exception &e) {
-        LOGE(fmt::format("Exception: %s", e.what());
+        LOGE(fmt::format("Exception: {}", e.what()));
     }
 
-    LOGD(fmt::format("Quitting main");
+    LOGD(fmt::format("Quitting main"));
 
     crash::unregisterHandler();
 

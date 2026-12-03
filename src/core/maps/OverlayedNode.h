@@ -52,7 +52,7 @@ protected:
     OverlayedNode(IOverlayHelper *helper, bool airfield);
 
 protected:
-    std::unique_ptr<logger::Logger> LOG;
+    
     IOverlayHelper * const overlayHelper;
     bool enabled;           // true if overlay is enabled (some overlays are instantiated even when not configured)
     bool const airfield;    // used when sorting for drawing order

@@ -384,7 +384,7 @@ void OverlayedMap::drawNavWorldOverlays() {
     // Find out what is the likely maximum density of the area being shown, and use this value
     // to configure filters for the node search and graphic/text drawing styles.
     maxNodeDensity = navWorld->maxDensity(searchMin, searchMax);
-    LOGI(fmt::format("Estimating %d nodes in ({0.2},{0.2}) -> ({0.2},{0.2})",
+    LOGI(fmt::format("Estimating {} nodes in ({0.2},{0.2}) -> ({0.2},{0.2})",
                     maxNodeDensity, searchMin.lonDegrees(), searchMin.latDegrees(),
                     searchMax.lonDegrees(), searchMax.latDegrees()));
     if (maxNodeDensity > MAX_VISIT_OBJECTS_IN_FRAME) {

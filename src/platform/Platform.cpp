@@ -15,6 +15,12 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "Platform.h"
+#include "Logger.h"
+#include <fmt/core.h>
+#include "other/Clip.h"
+
 #ifdef _WIN32
 #   define WIN32_LEAN_AND_MEAN
 #   include <windows.h>
@@ -38,9 +44,6 @@
 #include <fstream>
 #include <cstring>
 #include <cassert>
-#include "Platform.h"
-#include "Logger.h"
-#include "other/Clip.h"
 
 /*
  * The purpose of this module is to put all platform (as in Posix or Win32)
@@ -304,7 +307,7 @@ std::string getMachineID() {
 }
 
 void openBrowser(const std::string& url) {
-    LOGI(fmt::format("Opening browser: %s", url.c_str());
+    LOGI(fmt::format("Opening browser: {}", url.c_str()));
 #ifdef _WIN32
     ShellExecuteA(nullptr, "open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 #elif defined(__APPLE__)
@@ -314,7 +317,7 @@ void openBrowser(const std::string& url) {
     std::string browser_cmd = std::string("xdg-open '") + url + "'";
     auto res = system(browser_cmd.c_str());
     if (res != 0) {
-        LOGW(fmt::format("Couldn't launch browser: %d", res);
+        LOGW(fmt::format("Couldn't launch browser: {}", res);
     }
 #endif
 }

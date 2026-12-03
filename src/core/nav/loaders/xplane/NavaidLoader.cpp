@@ -24,6 +24,7 @@
 #include "nav/models/Runway.h"
 #include "nav/models/Region.h"
 #include "Logger.h"
+#include <fmt/core.h>
 
 namespace xdata {
 
@@ -39,7 +40,7 @@ void NavaidLoader::load(const std::filesystem::path& file) {
         try {
             onNavaidLoaded(data);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("Can't parse navaid %s: %s", data.id.c_str(), e.what());
+            LOGW(fmt::format("Can't parse navaid {}: {}", data.id.c_str(), e.what()));
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");
@@ -47,8 +48,8 @@ void NavaidLoader::load(const std::filesystem::path& file) {
     });
     parser.loadNavaids();
     addPendingGLSs();
-    LOGI(fmt::format("Loaded %d FPAP and %d GLS approaches, skipped %d FPAP/GLS approaches of airports or runways not in the NAV database",
-                 loadedFPAPs, loadedGLSs, skippedFPAPs);
+    LOGI(fmt::format("Loaded {} FPAP and {} GLS approaches, skipped {} FPAP/GLS approaches of airports or runways not in the NAV database",
+                 loadedFPAPs, loadedGLSs, skippedFPAPs));
 }
 
 void NavaidLoader::onNavaidLoaded(const NavaidData& navaid) {

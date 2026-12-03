@@ -59,7 +59,7 @@ public:
     std::map<std::string, std::string> getCookies() const;
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::vector<uint8_t> downloadBuf;
     std::string contentType;
     std::map<std::string, std::string> cookieJar;

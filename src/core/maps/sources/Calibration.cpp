@@ -15,19 +15,26 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <stdexcept>
-#include <cmath>
+
 #include "Calibration.h"
 #include "Logger.h"
+#include <fmt/core.h>
+#include <stdexcept>
+#include <cmath>
 
 namespace maps {
+
+Calibration::Calibration()
+:   logger::Logger("calib")
+{
+}
 
 void Calibration::setHash(const std::string &s) {
     regHash = s;
 }
 
 void Calibration::setPoint1(double x, double y, world::Location loc) {
-    LOGI(fmt::format("%4.10f,%4.10f -> %4.10f,%4.10f", x, y, loc.latDegrees(), loc.lonDegrees());
+    LOGD(fmt::format("{:4.10F},{:4.10F} -> {:4.10F},{:4.10F}", x, y, loc.latDegrees(), loc.lonDegrees()));
     regX1 = x;
     regY1 = y;
     regLoc1 = loc;
@@ -37,7 +44,7 @@ void Calibration::setPoint2(double x, double y, world::Location loc) {
     if ((loc == regLoc1) || (x == regX1 && y == regY1)) {
         throw std::runtime_error("Must be two different points");
     }
-    LOGI(fmt::format("%4.10f,%4.10f -> %4.10f,%4.10f", x, y, loc.latDegrees(), loc.lonDegrees());
+    LOGD(fmt::format("{:4.10F},{:4.10F} -> {:4.10F},{:4.10F}", x, y, loc.latDegrees(), loc.lonDegrees()));
     regX2 = x;
     regY2 = y;
     regLoc2 = loc;
@@ -48,7 +55,7 @@ void Calibration::setPoint3(double x, double y, world::Location loc) {
         ((loc == regLoc2) || (x == regX2 && y == regY2))) {
         throw std::runtime_error("Must be two different points");
     }
-    LOGI(fmt::format("%4.10f,%4.10f -> %4.10f,%4.10f", x, y, loc.latDegrees(), loc.lonDegrees());
+    LOGD(fmt::format("{:4.10F},{:4.10F} -> {:4.10F},{:4.10F}", x, y, loc.latDegrees(), loc.lonDegrees()));
     regX3 = x;
     regY3 = y;
     regLoc3 = loc;
@@ -58,7 +65,7 @@ void Calibration::setPoint3(double x, double y, world::Location loc) {
 }
 
 void Calibration::setAngle(double angle) {
-    LOGI(fmt::format("%4.10f", angle);
+    LOGD(fmt::format("{:4.10F}", angle));
     northOffsetAngle = angle;
     regX3 = std::numeric_limits<double>::quiet_NaN();
     regY3 = std::numeric_limits<double>::quiet_NaN();
@@ -118,7 +125,7 @@ std::string Calibration::toString() const {
 }
 
 void Calibration::fromLocalJson(const nlohmann::json &json) {
-    LOGI(fmt::format("Using local hash-mapped json calibration file");
+    LOGI(fmt::format("Using local hash-mapped json calibration file"));
     using j = nlohmann::json;
 
     preRotate = json.value("/calibration/prerotate"_json_pointer, 0);
@@ -146,14 +153,14 @@ void Calibration::fromLocalJson(const nlohmann::json &json) {
 }
 
 void Calibration::fromChartfoxJson(const nlohmann::json &json, double aspectRatio) {
-    LOGI(fmt::format("Using calibration metadata from Chartfox:");
+    LOGI(fmt::format("Using calibration metadata from Chartfox:"));
     double k = json.value("/k"_json_pointer, std::numeric_limits<double>::quiet_NaN());
     int page = json.value("/page"_json_pointer, 0);
     int pdf_page_rotation = json.value("/pdf_page_rotation"_json_pointer, 0);
     double transform_angle = json.value("/transform_angle"_json_pointer, std::numeric_limits<double>::quiet_NaN());
     double tx = json.value("/tx"_json_pointer, std::numeric_limits<double>::quiet_NaN());
     double ty = json.value("/ty"_json_pointer, std::numeric_limits<double>::quiet_NaN());
-    LOGI(fmt::format("page=%d, pdf_page_rotation=%d", page, pdf_page_rotation);
+    LOGD(fmt::format("page={}, pdf_page_rotation={}", page, pdf_page_rotation));
 
     calculateChartfoxCalibration(k, transform_angle, tx, ty, aspectRatio);
 }
@@ -193,7 +200,7 @@ void Calibration::fromKmlString(const std::string& s) {
     double east = stof(getKmlTagData(s, "east"));
     double west = stof(getKmlTagData(s, "west"));
     double rotation = (getKmlTagData(s, "rotation") == "") ? 0 : stof(getKmlTagData(s, "rotation"));
-    LOGI(fmt::format("N %4.6f, S %4.6f, E %4.6f, W %4.6f,  R %4.6f", north, south, east, west, rotation);
+    LOGD(fmt::format("N {:4.6F}, S {:4.6F}, E {:4.6F}, W {:4.6F},  R {:4.6F}", north, south, east, west, rotation));
 
     // Convert from GCS(lat/lon) to Mercator equirectangular - returns pair(lat, lon)
     auto nw = world::Location::fromGCS(north, west).toMercator();
@@ -214,9 +221,9 @@ void Calibration::fromKmlString(const std::string& s) {
     auto neRef = world::Location::fromMercator(ner.second + cy, ner.first + cx);
     auto seRef = world::Location::fromMercator(ser.second + cy, ser.first + cx);
 
-    LOGI(fmt::format("NW  %4.6f, %4.6f", nwRef.lonDegrees(), nwRef.latDegrees()); // nwRef x/lon 1st, y/lat 2nd
-    LOGI(fmt::format("NE  %4.6f, %4.6f", neRef.lonDegrees(), neRef.latDegrees());
-    LOGI(fmt::format("SE  %4.6f, %4.6f", seRef.lonDegrees(), seRef.latDegrees());
+    LOGD(fmt::format("NW  {:4.6F}, {:4.6F}", nwRef.lonDegrees(), nwRef.latDegrees())); // nwRef x/lon 1st, y/lat 2nd
+    LOGD(fmt::format("NE  {:4.6F}, {:4.6F}", neRef.lonDegrees(), neRef.latDegrees()));
+    LOGD(fmt::format("SE  {:4.6F}, {:4.6F}", seRef.lonDegrees(), seRef.latDegrees()));
 
     setPoint1(0, 0, nwRef);
     setPoint2(1, 0, neRef);
@@ -237,10 +244,10 @@ void Calibration::calculateLocalCalibration() {
     auto xy1 = regLoc1.toMercator();
     auto xy2 = regLoc2.toMercator();
 
-    LOGI(fmt::format("ref1 %4.6f, %4.6f => %4.6f, %4.6f", regX1, regY1, regLoc1.latDegrees(), regLoc1.lonDegrees());
-    LOGI(fmt::format("ref1 after mercator        %4.6f, %4.6f", xy1.first, xy1.second);
-    LOGI(fmt::format("ref2 %4.6f, %4.6f => %4.6f, %4.6f", regX2, regY1, regLoc2.latDegrees(), regLoc2.lonDegrees());
-    LOGI(fmt::format("ref2 after mercator        %4.6f, %4.6f", xy2.first, xy2.second);
+    LOGD(fmt::format("ref1 {:4.6F}, {:4.6F} => {:4.6F}, {:4.6F}", regX1, regY1, regLoc1.latDegrees(), regLoc1.lonDegrees()));
+    LOGD(fmt::format("ref1 after mercator        {:4.6F}, {:4.6F}", xy1.first, xy1.second));
+    LOGD(fmt::format("ref2 {:4.6F}, {:4.6F} => {:4.6F}, {:4.6F}", regX2, regY1, regLoc2.latDegrees(), regLoc2.lonDegrees()));
+    LOGD(fmt::format("ref2 after mercator        {:4.6F}, {:4.6F}", xy2.first, xy2.second));
 
     // Handle legacy calibration .json files with angle implicitly = 0
     if (std::isnan(northOffsetAngle) && std::isnan(regX3)) {
@@ -249,12 +256,12 @@ void Calibration::calculateLocalCalibration() {
 
     if (!std::isnan(northOffsetAngle) && std::isnan(regX3)) {
         offsetAngleDefined = true;
-        LOGI(fmt::format("North offset angle defined as %4.4f", northOffsetAngle);
-        LOGI(fmt::format("PixelsToWorld ...");
+        LOGD(fmt::format("North offset angle defined as {:4.4F}", northOffsetAngle));
+        LOGD(fmt::format("PixelsToWorld ..."));
         lePixelsToWorld.initialiseFrom2PointsAndAngleP2W(xy1.second, xy1.first, regX1, regY1,
                                                          xy2.second, xy2.first, regX2, regY2,
                                                          northOffsetAngle);
-        LOGI(fmt::format("WorldToPixels ...");
+        LOGD(fmt::format("WorldToPixels ..."));
         leWorldToPixels.initialiseFrom2PointsAndAngleW2P(regX1, regY1, xy1.second, xy1.first,
                                                          regX2, regY2, xy2.second, xy2.first,
                                                          northOffsetAngle);
@@ -262,29 +269,29 @@ void Calibration::calculateLocalCalibration() {
 
     } else if (!std::isnan(regX3) && std::isnan(northOffsetAngle)) {
         offsetAngleDefined = false;
-        LOGI(fmt::format("point3 defined");
+        LOGD(fmt::format("point3 defined"));
         auto xy3 = regLoc3.toMercator();
-        LOGI(fmt::format("ref3 %4.6f, %4.6f => %4.6f, %4.6f", regX3, regY3, regLoc3.latDegrees(), regLoc3.lonDegrees());
-        LOGI(fmt::format("ref3 after mercator        %4.6f, %4.6f", xy3.first, xy3.second);
+        LOGD(fmt::format("ref3 {:4.6F}, {:4.6F} => {:4.6F}, {:4.6F}", regX3, regY3, regLoc3.latDegrees(), regLoc3.lonDegrees()));
+        LOGD(fmt::format("ref3 after mercator        {:4.6F}, {:4.6F}", xy3.first, xy3.second));
 
-        LOGI(fmt::format("WorldToPixels ...");
+        LOGD(fmt::format("WorldToPixels ..."));
         leWorldToPixels.initialiseFrom3PointsW2P(regX1, regY1, xy1.second, xy1.first,
                                                  regX2, regY2, xy2.second, xy2.first,
                                                  regX3, regY3, xy3.second, xy3.first);
-        LOGI(fmt::format("PixelsToWorld ...");
+        LOGD(fmt::format("PixelsToWorld ..."));
         lePixelsToWorld.initialiseFrom3PointsP2W(xy1.second, xy1.first, regX1, regY1,
                                                  xy2.second, xy2.first, regX2, regY2,
                                                  xy3.second, xy3.first, regX3, regY3);
 
         northOffsetAngle = leWorldToPixels.getAngleDegrees();
-        LOGI(fmt::format("Calculated northOffsetAngle = %4.10f", northOffsetAngle);
+        LOGD(fmt::format("Calculated northOffsetAngle = {:4.10F}", northOffsetAngle));
 
     } else {
-        LOGE(fmt::format("ERROR - Both northOffsetAngle and point3 are defined");
+        LOGE(fmt::format("ERROR - Both northOffsetAngle and point3 are defined"));
         return;
     }
 
-    if (LOG->isEnabled(logger::Logger::D)) {
+    if (isEnabled(logger::Logger::D)) {
         logDebugInfo();
     }
 
@@ -296,11 +303,11 @@ void Calibration::calculateLocalCalibration() {
         }
     }
 
-    LOGI(fmt::format("Calibration report : \n%s", report.c_str());
+    LOGI(fmt::format("Calibration report : \n{}", report.c_str()));
 }
 
 void Calibration::calculateChartfoxCalibration(double k, double transformAngle, double tx, double ty, double aspectRatio) {
-    LOGI(fmt::format("k=%9.9lf, t_a=%9.9lf, tx=%9.9lf, ty=%9.9lf, ", k, transformAngle, tx, ty);
+    LOGD(fmt::format("k={:9.9F}, t_a={:9.9F}, tx={:9.9F}, ty={:9.9F}, ", k, transformAngle, tx, ty));
     /* From the Chartfox Discord forum :
      * "Yeah we don't have any solid documentation on this yet but those parameters
      * define a transform from a point on the chart (defined by a ratio) and coordinates.
@@ -323,7 +330,7 @@ void Calibration::calculateChartfoxCalibration(double k, double transformAngle, 
         isCalibrated = true;
     }
 
-    if (LOG->isEnabled(logger::Logger::D)) {
+    if (isEnabled(logger::Logger::D)) {
         logDebugInfo();
     }
 }
@@ -336,68 +343,68 @@ void Calibration::logDebugInfo() const {
     leReversed.calculateReverseCoeffs(lePixelsToWorld);
     leWorldToPixels.getCoeffs(ax, bx, cx, ay, by, cy);
     leReversed.getCoeffs(axr, bxr, cxr, ayr, byr, cyr);
-    LOGD(fmt::format("leW2P          %+4.10f, %+4.10f, %+4.10f,  %+4.10f, %+4.10f, %+4.10f",
-            ax, bx, cx,  ay, by, cy);
-    LOGD(fmt::format("leP2W reversed %+4.10f, %+4.10f, %+4.10f,  %+4.10f, %+4.10f, %+4.10f",
-            axr, bxr, cxr,  ayr, byr, cyr);
+    LOGD(fmt::format("leW2P          {:+4.10F}, {:+4.10F}, {:+4.10F},  {:+4.10F}, {:+4.10F}, {:+4.10F}",
+            ax, bx, cx,  ay, by, cy));
+    LOGD(fmt::format("leP2W reversed {:+4.10F}, {:+4.10F}, {:+4.10F},  {:+4.10F}, {:+4.10F}, {:+4.10F}",
+            axr, bxr, cxr,  ayr, byr, cyr));
 
     leReversed.calculateReverseCoeffs(leWorldToPixels);
     lePixelsToWorld.getCoeffs(ax, bx, cx, ay, by, cy);
     leReversed.getCoeffs(axr, bxr, cxr, ayr, byr, cyr);
-    LOGD(fmt::format("leW2P          %+4.10f, %+4.10f, %+4.10f,  %+4.10f, %+4.10f, %+4.10f",
-            ax, bx, cx,  ay, by, cy);
-    LOGD(fmt::format("leP2W reversed %+4.10f, %+4.10f, %+4.10f,  %+4.10f, %+4.10f, %+4.10f",
-            axr, bxr, cxr,  ayr, byr, cyr);
+    LOGD(fmt::format("leW2P          {:+4.10F}, {:+4.10F}, {:+4.10F},  {:+4.10F}, {:+4.10F}, {:+4.10F}",
+            ax, bx, cx,  ay, by, cy));
+    LOGD(fmt::format("leP2W reversed {:+4.10F}, {:+4.10F}, {:+4.10F},  {:+4.10F}, {:+4.10F}, {:+4.10F}",
+            axr, bxr, cxr,  ayr, byr, cyr));
 
     img::Point<double> p;
     world::Location w;
-    LOGD(fmt::format("Corners P2W -> W2P:");
+    LOGD(fmt::format("Corners P2W -> W2P:"));
     w = pixelsToWorld(0, 0);
     p = worldToPixels(w);
-    LOGD(fmt::format(" 0, 0 -> %9.9lf, %9.9lf -> %9.9lf, %9.9lf", w.lonDegrees(), w.latDegrees(), p.x, p.y);
+    LOGD(fmt::format(" 0, 0 -> {:9.9F}, {:9.9F} -> {:9.9F}, {:9.9F}", w.lonDegrees(), w.latDegrees(), p.x, p.y));
     w = pixelsToWorld(0, 1);
     p = worldToPixels(w);
-    LOGD(fmt::format(" 0, 1 -> %9.9lf, %9.9lf -> %9.9lf, %9.9lf", w.lonDegrees(), w.latDegrees(), p.x, p.y);
+    LOGD(fmt::format(" 0, 1 -> {:9.9F}, {:9.9F} -> {:9.9F}, {:9.9F}", w.lonDegrees(), w.latDegrees(), p.x, p.y));
     w = pixelsToWorld(1, 0);
     p = worldToPixels(w);
-    LOGD(fmt::format(" 1, 0 -> %9.9lf, %9.9lf -> %9.9lf, %9.9lf", w.lonDegrees(), w.latDegrees(), p.x, p.y);
+    LOGD(fmt::format(" 1, 0 -> {:9.9F}, {:9.9F} -> {:9.9F}, {:9.9F}", w.lonDegrees(), w.latDegrees(), p.x, p.y));
     w = pixelsToWorld(1, 1);
     p = worldToPixels(w);
-    LOGD(fmt::format(" 1, 1 -> %9.9lf, %9.9lf -> %9.9lf, %9.9lf", w.lonDegrees(), w.latDegrees(), p.x, p.y);
+    LOGD(fmt::format(" 1, 1 -> {:9.9F}, {:9.9F} -> {:9.9F}, {:9.9F}", w.lonDegrees(), w.latDegrees(), p.x, p.y));
 
     if (isChartfoxGeoreferenced) {
         return;
     }
     // Recalculate reference points
     w = pixelsToWorld(regX1, regY1);
-    LOGD(fmt::format("reference 1 P2W  %4.6f, %4.6f - > %4.6f, %4.6f", regX1, regY1, regLoc1.lonDegrees(), regLoc1.latDegrees());
-    LOGD(fmt::format("computed    P2W  %4.6f, %4.6f - > %4.6f, %4.6f", regX1, regY1, w.lonDegrees(), w.latDegrees());
+    LOGD(fmt::format("reference 1 P2W  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regX1, regY1, regLoc1.lonDegrees(), regLoc1.latDegrees()));
+    LOGD(fmt::format("computed    P2W  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regX1, regY1, w.lonDegrees(), w.latDegrees()));
     p = worldToPixels(regLoc1);
-    LOGD(fmt::format("reference 1 W2P  %4.6f, %4.6f - > %4.6f, %4.6f", regLoc1.lonDegrees(), regLoc1.latDegrees(), regX1, regY1);
-    LOGD(fmt::format("computed    W2P  %4.6f, %4.6f - > %4.6f, %4.6f", regLoc1.lonDegrees(), regLoc1.latDegrees(), p.x, p.y);
+    LOGD(fmt::format("reference 1 W2P  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regLoc1.lonDegrees(), regLoc1.latDegrees(), regX1, regY1));
+    LOGD(fmt::format("computed    W2P  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regLoc1.lonDegrees(), regLoc1.latDegrees(), p.x, p.y));
 
     w = pixelsToWorld(regX2, regY2);
-    LOGD(fmt::format("reference 2 P2W  %4.6f, %4.6f - > %4.6f, %4.6f", regX2, regY2, regLoc2.lonDegrees(), regLoc2.latDegrees());
-    LOGD(fmt::format("computed    P2W  %4.6f, %4.6f - > %4.6f, %4.6f", regX2, regY2, w.lonDegrees(), w.latDegrees());
+    LOGD(fmt::format("reference 2 P2W  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regX2, regY2, regLoc2.lonDegrees(), regLoc2.latDegrees()));
+    LOGD(fmt::format("computed    P2W  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regX2, regY2, w.lonDegrees(), w.latDegrees()));
     p = worldToPixels(regLoc2);
-    LOGD(fmt::format("reference 2 W2P  %4.6f, %4.6f - > %4.6f, %4.6f", regLoc2.lonDegrees(), regLoc2.latDegrees(), regX2, regY2);
-    LOGD(fmt::format("computed    W2P  %4.6f, %4.6f - > %4.6f, %4.6f", regLoc2.lonDegrees(), regLoc2.latDegrees(), p.x, p.y);
+    LOGD(fmt::format("reference 2 W2P  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regLoc2.lonDegrees(), regLoc2.latDegrees(), regX2, regY2));
+    LOGD(fmt::format("computed    W2P  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regLoc2.lonDegrees(), regLoc2.latDegrees(), p.x, p.y));
 
     if (!offsetAngleDefined) {
         w = pixelsToWorld(regX3, regY3);
-        LOGD(fmt::format("reference 3 P2W  %4.6f, %4.6f - > %4.6f, %4.6f", regX3, regY3, regLoc3.lonDegrees(), regLoc3.latDegrees());
-        LOGD(fmt::format("computed    P2W  %4.6f, %4.6f - > %4.6f, %4.6f", regX3, regY3, w.lonDegrees(), w.latDegrees());
+        LOGD(fmt::format("reference 3 P2W  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regX3, regY3, regLoc3.lonDegrees(), regLoc3.latDegrees()));
+        LOGD(fmt::format("computed    P2W  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regX3, regY3, w.lonDegrees(), w.latDegrees()));
         p = worldToPixels(regLoc3);
-        LOGD(fmt::format("reference 3 W2P  %4.6f, %4.6f - > %4.6f, %4.6f", regLoc3.lonDegrees(), regLoc3.latDegrees(), regX3, regY3);
-        LOGD(fmt::format("computed    W2P  %4.6f, %4.6f - > %4.6f, %4.6f", regLoc3.lonDegrees(), regLoc3.latDegrees(), p.x, p.y);
+        LOGD(fmt::format("reference 3 W2P  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regLoc3.lonDegrees(), regLoc3.latDegrees(), regX3, regY3));
+        LOGD(fmt::format("computed    W2P  {:4.6F}, {:4.6F} - > {:4.6F}, {:4.6F}", regLoc3.lonDegrees(), regLoc3.latDegrees(), p.x, p.y));
     }
 }
 
 bool Calibration::checkNoNanCoefficients() {
     // Check no NaN in any calibration coefficients
     if (lePixelsToWorld.hasNanCoeff() || leWorldToPixels.hasNanCoeff()) {
-        LOGE(fmt::format("Unable to calibrate - linear equations have NaN coefficient");
-        LOGE(fmt::format("Maybe similar reference points ?");
+        LOGE(fmt::format("Unable to calibrate - linear equations have NaN coefficient"));
+        LOGE(fmt::format("Maybe similar reference points ?"));
         report = "Calibration failed. See Avitab.log for further details";
         return false;
     } else {
@@ -428,7 +435,7 @@ bool Calibration::checkRefRecalculation() {
     }
     static const double ERR = 0.0001;
     if ((ex1 > ERR) || (ey1 > ERR) || (ex2 > ERR) || (ey2 > ERR) || (ex3 > ERR) || (ey3 > ERR)) {
-        LOGE(fmt::format("Recalculation of reference World -> Pixels bad, submit Avitab.log and chart to devs");
+        LOGE(fmt::format("Recalculation of reference World -> Pixels bad, submit Avitab.log and chart to devs"));
         report = "Calibration failed. See Avitab.log for further details";
         return false;
     } else {
@@ -445,8 +452,8 @@ bool Calibration::checkCornerRoundTrip() {
             auto w = pixelsToWorld(x, y);
             auto p = worldToPixels(w);
             if ((std::abs(p.x - x) > 0.1) || (std::abs(p.y - y) > 0.1)) {
-                LOGE(fmt::format("%d,%d -> %f,%f -> %f,%f", x, y, w.lonDegrees(), w.latDegrees(), p.x, p.y);
-                LOGE(fmt::format("Pixels -> World -> Pixels roundtrip is bad, submit Avitab.log and chart to devs");
+                LOGE(fmt::format("{},{} -> {:F},{:F} -> {:F},{:F}", x, y, w.lonDegrees(), w.latDegrees(), p.x, p.y));
+                LOGE(fmt::format("Pixels -> World -> Pixels roundtrip is bad, submit Avitab.log and chart to devs"));
                 report = "Calibration failed. See Avitab.log for further details";
                 return false;
             }
@@ -465,7 +472,7 @@ void Calibration::define2PAThirdVertex() {
     auto p3r = rotate(p1r.first, p2r.second, -northOffsetAngle);
     regX3 = p3r.first;
     regY3 = p3r.second;
-    LOGI(fmt::format("x, y = %4.8f, %4.8f", regX3, regY3);
+    LOGD(fmt::format("x, y = {:4.8F}, {:4.8F}", regX3, regY3));
 }
 
 double Calibration::getTriangleInnerAngleA(double a, double b, double c) const {
@@ -483,13 +490,13 @@ double Calibration::getTriangleSmallestInnerAngle() const {
     double a2 = getTriangleInnerAngleA(s2, s1, s3);
     double a3 = getTriangleInnerAngleA(s3, s1, s2);
     double smallestAngle = std::min(a1, std::min(a2, a3));
-    LOGI(fmt::format("sides = %f %f %f, angles %f %f %f, smallest %f", s1, s2, s3, a1, a2, a3, smallestAngle);
+    LOGD(fmt::format("sides = {:F} {:F} {:F}, angles {:F} {:F} {:F}, smallest {:F}", s1, s2, s3, a1, a2, a3, smallestAngle));
     return smallestAngle;
 }
 
 double Calibration::getTriangleArea() const {
     double area = std::abs(regX1 * (regY2 - regY3) + regX2 * (regY3 - regY1) + regX3 * (regY1 - regY2)) / 2;
-    LOGI(fmt::format("area = %f", area);
+    LOGD(fmt::format("area = {:F}", area));
     return area;
 }
 
@@ -502,12 +509,12 @@ bool Calibration::checkTriangle() {
     double area = getTriangleArea();
 
     if (angle < RECOMMENDED_SMALLEST_ANGLE) {
-        LOGE(fmt::format("Smallest inner angle in the calibration triangle is only %f",  angle);
-        LOGE(fmt::format("Minimum value is %f", MINIMUM_SMALLEST_ANGLE);
-        LOGE(fmt::format("Recommended value is at least %f", RECOMMENDED_SMALLEST_ANGLE);
-        LOGE(fmt::format("Best value is %f, for equilateral triangle", BEST_SMALLEST_ANGLE);
+        LOGE(fmt::format("Smallest inner angle in the calibration triangle is only {:F}",  angle));
+        LOGE(fmt::format("Minimum value is {:F}", MINIMUM_SMALLEST_ANGLE));
+        LOGE(fmt::format("Recommended value is at least {:F}", RECOMMENDED_SMALLEST_ANGLE));
+        LOGE(fmt::format("Best value is {:F}, for equilateral triangle", BEST_SMALLEST_ANGLE));
         if (offsetAngleDefined) {
-            LOGE(fmt::format("Note that with 2 points and an angle, the triangle is defined after chart rotation to align north");
+            LOGE(fmt::format("Note that with 2 points and an angle, the triangle is defined after chart rotation to align north"));
         }
         if (angle < MINIMUM_SMALLEST_ANGLE) {
             report = "Calibration failed. Triangle formed by reference points is too thin. See Avitab.log for further details";
@@ -518,10 +525,10 @@ bool Calibration::checkTriangle() {
     }
 
     if (area < RECOMMENDED_AREA) {
-        LOGE(fmt::format("Area of the calibration triangle is only %f", area);
-        LOGE(fmt::format("Minimum value is %f", MINIMUM_AREA);
-        LOGE(fmt::format("Recommended value is at least %f", RECOMMENDED_AREA);
-        LOGE(fmt::format("Best value is %f, for corners of chart", BEST_AREA);
+        LOGE(fmt::format("Area of the calibration triangle is only {:F}", area));
+        LOGE(fmt::format("Minimum value is {:F}", MINIMUM_AREA));
+        LOGE(fmt::format("Recommended value is at least {:F}", RECOMMENDED_AREA));
+        LOGE(fmt::format("Best value is {:F}, for corners of chart", BEST_AREA));
         if (area < MINIMUM_AREA) {
             report = "Calibration failed. Triangle formed by reference points is too small. See Avitab.log for further details";
             return false;
@@ -534,27 +541,27 @@ bool Calibration::checkTriangle() {
 }
 
 img::Point<double> Calibration::worldToPixels(const world::Location &w) const {
-    LOGD(fmt::format("lat,lon = %9.9lf, %9.9lf", w.latDegrees(), w.lonDegrees());
+    LOGD(fmt::format("lat,lon = {:9.9F}, {:9.9F}", w.latDegrees(), w.lonDegrees()));
 
     std::pair<double, double> yx;
     yx = isChartfoxGeoreferenced ? w.toEPSG3857() : w.toMercator();
-    LOGD(fmt::format("x,y =     %9.9lf, %9.9lf", yx.second, yx.first);
+    LOGD(fmt::format("x,y =     {:9.9F}, {:9.9F}", yx.second, yx.first));
 
     auto r = leWorldToPixels.getResult(yx.second, yx.first);
     double x = r.first;
     double y = r.second;
 
-    LOGD(fmt::format("x,y =     %9.9lf,%9.9lf", x, y);
+    LOGD(fmt::format("x,y =     {:9.9F},{:9.9F}", x, y));
     return img::Point<double>{x, y};
 }
 
 world::Location Calibration::pixelsToWorld(double x, double y) const {
-    LOGD(fmt::format("x,y =     %9.9lf,%9.9lf", x, y);
+    LOGD(fmt::format("x,y =     {:9.9F},{:9.9F}", x, y));
 
     auto r = lePixelsToWorld.getResult(x, y);
     double& lat = r.second;
     double& lon = r.first;
-    LOGD(fmt::format("lat,lon = %9.9lf,%9.9lf", lat, lon);
+    LOGD(fmt::format("lat,lon = {:9.9F},{:9.9F}", lat, lon));
 
     world::Location w;
     if (isChartfoxGeoreferenced) {
@@ -563,7 +570,7 @@ world::Location Calibration::pixelsToWorld(double x, double y) const {
         w = world::Location::fromMercator(lat, lon);
     }
 
-    LOGD(fmt::format("lat,lon = %4.10f,%4.10f", lat, lon);
+    LOGD(fmt::format("lat,lon = {:4.10F},{:4.10F}", lat, lon));
     return w;
 }
 

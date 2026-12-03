@@ -59,7 +59,7 @@ public:
     std::string getCalibrationMetadataForHash(std::string hash) const;
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::shared_ptr<navigraph::NavigraphAPI> navigraph;
     std::shared_ptr<chartfox::ChartFoxAPI> chartFox;
     std::shared_ptr<localfile::LocalFileAPI> localFile;

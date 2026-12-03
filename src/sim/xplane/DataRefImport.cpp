@@ -15,9 +15,11 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <stdexcept>
+
 #include "DataRefImport.h"
 #include "Logger.h"
+#include <fmt/core.h>
+#include <stdexcept>
 
 namespace xdata {
 
@@ -33,7 +35,7 @@ template<typename T>
 DataRefImport<T>::DataRefImport(const std::string& name, T defaultValue) {
     handle = XPLMFindDataRef(name.c_str());
     if (!handle) {
-        LOGW(fmt::format("DataRef '%s' not available, using defaults");
+        LOGW(fmt::format("DataRef '{}' not available, using defaults"));
         overrideValue = defaultValue;
     }
 }

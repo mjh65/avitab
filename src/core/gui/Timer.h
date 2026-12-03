@@ -32,7 +32,7 @@ public:
     void stop();
     ~Timer();
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     TimerFunc func;
     lv_task_t *task;
 };

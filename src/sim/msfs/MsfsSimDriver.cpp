@@ -101,7 +101,7 @@ void MsfsAddonSimDriver::tryConnectToMsfsSim()
         (void)SimConnect_RequestDataOnSimObject(hSimConnect,USER_AIRCRAFT_LOCATION, LOCATION_DEFINITION, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SECOND);
 
     } else {
-        LOGI(fmt::format("Did not connect to MS Flight Simulator, hSimConnect = %p", hSimConnect);
+        LOGI(fmt::format("Did not connect to MS Flight Simulator, hSimConnect = {}", hSimConnect);
         hSimConnect = NULL;
     }
 }
@@ -110,7 +110,7 @@ void MsfsAddonSimDriver::retrieveMsfsObjectData()
 {
     // Ask for updates about other aircraft locations - seems like this needs to be done every time an update is wanted
     HRESULT hr = SimConnect_RequestDataOnSimObjectType(hSimConnect, OTHER_AIRCRAFT_LOCATIONS, LOCATION_DEFINITION, REQUEST_DATA_RANGE, SIMCONNECT_SIMOBJECT_TYPE_AIRCRAFT);
-    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "SimConnect_RequestDataOnSimObjectType() -> %ld", hr);
+    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "SimConnect_RequestDataOnSimObjectType() -> {}", hr);
 
     while (1) {
         // using SimConnect_GetNextDispatch() rather than the callback because we don't really know how many
@@ -118,7 +118,7 @@ void MsfsAddonSimDriver::retrieveMsfsObjectData()
         SIMCONNECT_RECV* pData;
         DWORD cbData;
         HRESULT hr = SimConnect_GetNextDispatch(hSimConnect, &pData, &cbData);
-        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "SimConnect_GetNextDispatch() -> %ld", hr);
+        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "SimConnect_GetNextDispatch() -> {}", hr);
         if ((hr == S_OK) && (pData->dwID != SIMCONNECT_RECV_ID_NULL)) {
             handleMsfsDispatch(pData, cbData);
         } else {
@@ -131,7 +131,7 @@ void MsfsAddonSimDriver::retrieveMsfsObjectData()
 void CALLBACK MsfsAddonSimDriver::handleMsfsDispatch(SIMCONNECT_RECV* pData, DWORD cbData)
 {
     // handle callback data
-    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "HandleMsfsDispatch (%d,%d,%d)", pData->dwSize, pData->dwVersion, pData->dwID);
+    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "HandleMsfsDispatch ({},{},{})", pData->dwSize, pData->dwVersion, pData->dwID);
     switch (pData->dwID) {
 
     case SIMCONNECT_RECV_ID_QUIT: // user has quit MSFS, so our sim connection has gone
@@ -160,13 +160,13 @@ void CALLBACK MsfsAddonSimDriver::handleMsfsDispatch(SIMCONNECT_RECV* pData, DWO
 
 void MsfsAddonSimDriver::updateAircraftLocation(SIMCONNECT_RECV_SIMOBJECT_DATA *pObjData, bool isUserAircraft)
 {
-    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "dwRequestID = %ld, dwObjectID = %ld, dwDefineID = %ld, dwFlags = %ld, dwentrynumber = %ld, dwoutof = %ld, dwDefineCount = %ld",
+    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "dwRequestID = {}, dwObjectID = {}, dwDefineID = {}, dwFlags = {}, dwentrynumber = {}, dwoutof = {}, dwDefineCount = {}",
             pObjData->dwRequestID, pObjData->dwObjectID, pObjData->dwDefineID, pObjData->dwFlags, pObjData->dwentrynumber, pObjData->dwoutof, pObjData->dwDefineCount);
 
     SimObjectLocation *pLoc = reinterpret_cast<SimObjectLocation*>(&pObjData->dwData);
     if (SUCCEEDED(StringCbLengthA(&pLoc->title[0], sizeof(pLoc->title), NULL))) // security check
     {
-        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "Title=\"%s\", Lat=%f  Lon=%f  Alt=%f  Heading=%f",
+        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "Title=\"{}\", Lat={:F}  Lon={:F}  Alt={:F}  Heading={:F}",
                     pLoc->title, pLoc->latitude, pLoc->longitude, pLoc->altitude, pLoc->heading);
         std::lock_guard<std::mutex> lock(stateMutex);
         if (isUserAircraft) {

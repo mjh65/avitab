@@ -38,7 +38,7 @@ public:
     size_t getTextWidth(const std::string &in);
     ~TTFStamper();
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     int fontSize = 28;
     FT_Library ft{};
     FT_Face fontFace{};

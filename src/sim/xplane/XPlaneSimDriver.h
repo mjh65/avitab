@@ -75,8 +75,6 @@ public:
     unsigned int getZuluTimeSeconds() override;
     unsigned int getLocalTimeSeconds() override;
 
-    bool getLogToStdout();
-
     ~XPlaneSimDriver();
 
 protected:

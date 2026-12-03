@@ -16,8 +16,9 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "DataCache.h"
-#include <stdexcept>
 #include "Logger.h"
+#include <fmt/core.h>
+#include <stdexcept>
 
 namespace xdata {
 
@@ -74,7 +75,7 @@ EnvData DataCache::getLocationData(const avitab::AircraftID plane, const Locatio
 }
 
 XPLMDataRef DataCache::createDataRef(const std::string& dataRef) {
-    LOGD(fmt::format("Caching data ref %s", dataRef.c_str());
+    LOGD(fmt::format("Caching data ref {}", dataRef.c_str()));
     XPLMDataRef ref = XPLMFindDataRef(dataRef.c_str());
     if (!ref) {
         throw std::runtime_error("Invalid ref: " + dataRef);

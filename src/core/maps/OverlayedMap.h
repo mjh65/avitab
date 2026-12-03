@@ -95,7 +95,7 @@ private:
     OverlayHighlight highlights[NUM_HIGHLIGHT_NODES]; // last click, user's plane, map-center
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::shared_ptr<img::Image> mapImage;
     std::shared_ptr<img::TileSource> tileSource;
     std::shared_ptr<img::Stitcher> stitcher;

@@ -68,7 +68,7 @@ protected:
     Calibration calibration;
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     bool nightMode = false;
     int rotateAngle = 0;
 

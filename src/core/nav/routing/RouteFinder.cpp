@@ -15,11 +15,12 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <stdexcept>
-#include <algorithm>
+
 #include "RouteFinder.h"
 #include "Route.h"
 #include "Logger.h"
+#include <fmt/core.h>
+#include <algorithm>
 
 namespace navdb {
 
@@ -29,7 +30,7 @@ RouteFinder::RouteFinder(std::shared_ptr<NavDatabase> w, NodePtr d, NodePtr a, A
 }
 
 std::shared_ptr<Route> RouteFinder::find() {
-    LOGD(fmt::format("Searching route from %s to %s", departure->getIdent().c_str(), arrival->getIdent().c_str());
+    LOGD(fmt::format("Searching route from {} to {}", departure->getIdent().c_str(), arrival->getIdent().c_str()));
     directDistance = departure->getLocation().surfaceDistanceTo(arrival->getLocation());
 
     auto from = departure;
@@ -49,7 +50,7 @@ std::shared_ptr<Route> RouteFinder::find() {
     while (!openSet.empty()) {
         NodePtr current = getLowestOpen();
         if (current == goal) {
-            LOGD(fmt::format("Route found");
+            LOGD(fmt::format("Route found"));
             auto rp = reconstructPath(goal);
             return std::make_shared<Route>(rp);
         }
@@ -88,12 +89,12 @@ std::shared_ptr<Route> RouteFinder::find() {
         }
     }
 
-    LOGD(fmt::format("No route found");
+    LOGD(fmt::format("No route found"));
     throw std::runtime_error("No route found");
 }
 
 std::vector<Route::Leg> RouteFinder::reconstructPath(NodePtr &lastFix) {
-    LOGI(fmt::format("Backtracking route...");
+    LOGI(fmt::format("Backtracking route..."));
     std::vector<Route::Leg> res;
     std::vector<world::Location> locations;
 

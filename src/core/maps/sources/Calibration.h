@@ -19,14 +19,16 @@
 
 #include <utility>
 #include <string>
+#include <nlohmann/json.hpp>
 #include "image/stitcher/TileSource.h"
 #include "LinearEquation.h"
-#include <nlohmann/json.hpp>
+#include "Logger.h"
 
 namespace maps {
 
-class Calibration {
+class Calibration : public logger::Logger {
 public:
+    Calibration();
     void setPoint1(double x, double y, world::Location loc);
     void setPoint2(double x, double y, world::Location loc);
     void setPoint3(double x, double y, world::Location loc);

@@ -22,6 +22,7 @@
 #include "nav/models/Runway.h"
 #include "nav/models/Procedures.h"
 #include "Logger.h"
+#include <fmt/core.h>
 
 namespace xdata {
 
@@ -37,7 +38,7 @@ void CIFPLoader::load(std::shared_ptr<navdb::AirportModel> airport, const std::f
         try {
             onProcedureLoaded(airport, cifp);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("CIFP error in %s: %s", cifp.id.c_str(), e.what());
+            LOGW(fmt::format("CIFP error in {}: {}", cifp.id.c_str(), e.what()));
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");

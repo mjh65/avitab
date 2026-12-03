@@ -16,12 +16,11 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <cmath>
-#include <iostream>
-#include <map>
 #include "FMSParser.h"
 #include "Logger.h"
-#include "platform/cstrtod.h"
+#include <fmt/core.h>
+#include <iostream>
+#include <map>
 
 namespace xdata {
 
@@ -102,7 +101,7 @@ void FMSParser::parseIntroBlocks() {
     } else {
         const auto type = introTypes.find(prefix);
         if (type == introTypes.end()) {
-            LOGW(fmt::format("Unknown FMS entry type %s @ line %d", prefix.c_str(), lineNum);
+            LOGW(fmt::format("Unknown FMS entry type {} @ line {}", prefix.c_str(), lineNum));
         } else {
             node.type = type->second;
             node.id = parser.parseWord();
@@ -120,7 +119,7 @@ FlightPlanNodeData::Type FMSParser::parseWaypointType(int num) {
     case 11:  return FlightPlanNodeData::Type::FIX;
     case 28:  return FlightPlanNodeData::Type::UNNAMED;
     default:
-        LOGW(fmt::format("Unknown flight plan node type: %d @ line %d", num, lineNum);
+        LOGW(fmt::format("Unknown flight plan node type: {} @ line {}", num, lineNum));
         return FlightPlanNodeData::Type::ERR;
     }
 }

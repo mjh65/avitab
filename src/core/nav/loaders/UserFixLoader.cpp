@@ -20,6 +20,7 @@
 #include "nav/parsers/UserFixParser.h"
 #include "WorldGeometry.h"
 #include "Logger.h"
+#include <fmt/core.h>
 #include <cassert>
 
 namespace navdb {
@@ -30,7 +31,7 @@ std::vector<std::shared_ptr<UserFix>> UserFixLoader::load(const std::filesystem:
         try {
             onUserFixLoaded(data);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("Can't parse userfix %s: %s", data.ident.c_str(), e.what());
+            LOGW(fmt::format("Can't parse userfix {}: {}", data.ident.c_str(), e.what()));
         }
     });
     parser.loadUserFixes();

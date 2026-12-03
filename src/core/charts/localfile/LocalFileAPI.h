@@ -38,7 +38,7 @@ public:
     void loadChart(std::shared_ptr<LocalFileChart> chart);
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::filesystem::path chartsPath;
     std::regex filter;
 };

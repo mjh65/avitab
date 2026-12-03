@@ -18,8 +18,27 @@
 
 #include "Logger.h"
 
+namespace logger {
 
+Logger::Logger(const char *group)
+:   name(group)
+{
+}
 
+void Logger::message(const char *file, const int line, Severity s, const std::string msg) const {
+}
+
+bool Logger::isEnabled(Severity s) const {
+    return false;
+}
+
+void configure(const std::filesystem::path &logDir, const char *defaultFilter[]) {
+}
+
+void message(const char *file, const int line, Logger::Severity s, const std::string msg, const char *group) {
+}
+
+} // namespace logger
 
 #if 0
 
@@ -102,7 +121,7 @@ void logger::log_info(bool enable, const char *file, const char *function, const
         va_list ap;
         va_start(ap, format);
         vsnprintf(message, sizeof(message), format, ap);
-        LOGI(fmt::format("%s::%s():%d %s", srcname(file), function, line, message);
+        LOGI(fmt::format("{}::{}():{} {}", srcname(file), function, line, message);
         va_end(ap);
     }
 }
@@ -113,7 +132,7 @@ void logger::log_verbose(bool enable, const char *file, const char *function, co
         va_list ap;
         va_start(ap, format);
         vsnprintf(message, sizeof(message), format, ap);
-        LOGD(fmt::format("%s::%s():%d %s", srcname(file), function, line,
+        LOGD(fmt::format("{}::{}():{} {}", srcname(file), function, line,
                         message);
         va_end(ap);
     }
@@ -124,7 +143,7 @@ void logger::log_warn(const char *file, const char *function, const int line, co
     va_list ap;
     va_start(ap, format);
     vsnprintf(message, sizeof(message), format, ap);
-    LOGW(fmt::format("%s::%s():%d %s", srcname(file), function, line, message);
+    LOGW(fmt::format("{}::{}():{} {}", srcname(file), function, line, message);
     va_end(ap);
 }
 
@@ -133,8 +152,9 @@ void logger::log_error(const char *file, const char *function, const int line, c
     va_list ap;
     va_start(ap, format);
     vsnprintf(message, sizeof(message), format, ap);
-    LOGE(fmt::format("%s::%s():%d %s", srcname(file), function, line, message);
+    LOGE(fmt::format("{}::{}():{} {}", srcname(file), function, line, message);
     va_end(ap);
 }
 
 #endif
+

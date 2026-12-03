@@ -29,7 +29,7 @@ SqlStatement::SqlStatement(std::shared_ptr<SqlDatabase> db, const std::string &s
     auto e = sqlite3_prepare_v3(dbHandle, statement.c_str(), -1, 0, &statementHandle, nullptr);
     if (e != SQLITE_OK) {
         auto ee = sqlite3_extended_errcode(dbHandle);
-        LOGE(fmt::format("SQL prepare '%s' returned %d (%d)", statement.c_str(), e, ee);
+        LOGE(fmt::format("SQL prepare '{}' returned {} ({})", statement.c_str(), e, ee);
         throw std::runtime_error("NAV world SQL database statement prepare error");
     }
 }
@@ -43,12 +43,12 @@ void SqlStatement::initialize()
 {
     auto re = sqlite3_reset(statementHandle);
     if (re != SQLITE_OK) {
-        LOGE(fmt::format("SQL reset() returned %d", re);
+        LOGE(fmt::format("SQL reset() returned {}", re);
         throw std::runtime_error("NAV world SQL database statement reset error");
     }
     auto cbe = sqlite3_clear_bindings(statementHandle);
     if (cbe != SQLITE_OK) {
-        LOGE(fmt::format("SQL clear_bindings() returned %d", cbe);
+        LOGE(fmt::format("SQL clear_bindings() returned {}", cbe);
         throw std::runtime_error("NAV world SQL database statement clear_bindings error");
     }
 }
@@ -58,7 +58,7 @@ void SqlStatement::bind<int>(int p, int v)
 {
     auto e = sqlite3_bind_int(statementHandle, p, v);
     if (e != SQLITE_OK) {
-        LOGE(fmt::format("SQL bind_int() returned %d", e);
+        LOGE(fmt::format("SQL bind_int() returned {}", e);
         throw std::runtime_error("NAV world SQL database statement bind error");
     }
 }
@@ -68,7 +68,7 @@ void SqlStatement::bind<long>(int p, long v)
 {
     auto e = sqlite3_bind_int64(statementHandle, p, v);
     if (e != SQLITE_OK) {
-        LOGE(fmt::format("SQL bind_long() returned %d", e);
+        LOGE(fmt::format("SQL bind_long() returned {}", e);
         throw std::runtime_error("NAV world SQL database statement bind error");
     }
 }
@@ -78,7 +78,7 @@ void SqlStatement::bind<double>(int p, double v)
 {
     auto e = sqlite3_bind_double(statementHandle, p, v);
     if (e != SQLITE_OK) {
-        LOGE(fmt::format("SQL bind_double() returned %d", e);
+        LOGE(fmt::format("SQL bind_double() returned {}", e);
         throw std::runtime_error("NAV world SQL database statement bind error");
     }
 }
@@ -88,7 +88,7 @@ void SqlStatement::bind<std::string>(int p, std::string s)
 {
     auto e = sqlite3_bind_text(statementHandle, p, s.c_str(), s.size(), SQLITE_TRANSIENT);
     if (e != SQLITE_OK) {
-        LOGE(fmt::format("SQL bind_text() returned %d", e);
+        LOGE(fmt::format("SQL bind_text() returned {}", e);
         throw std::runtime_error("NAV world SQL database statement bind error");
     }
 }
@@ -98,7 +98,7 @@ int SqlStatement::step()
     auto e = sqlite3_step(statementHandle);
     if (e == SQLITE_DONE) return 1;
     if (e != SQLITE_ROW) {
-        LOGE(fmt::format("SQL step '%s' returned %d", statement.c_str(), e);
+        LOGE(fmt::format("SQL step '{}' returned {}", statement.c_str(), e);
         throw std::runtime_error("NAV world SQL database statement bind error");
     }
     return 0;

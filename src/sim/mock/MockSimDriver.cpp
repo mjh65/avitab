@@ -15,11 +15,13 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <cmath>
-#include <ctime>
+
 #include "MockSimDriver.h"
 #include "Logger.h"
 #include "platform/Platform.h"
+#include <fmt/core.h>
+#include <cmath>
+#include <ctime>
 
 MockSimDriver::MockSimDriver() : ToolSimDriver() {
 }
@@ -128,5 +130,5 @@ unsigned int MockSimDriver::getLocalTimeSeconds() {
 }
 
 MockSimDriver::~MockSimDriver() {
-    LOGD(fmt::format("~MockSimDriver");
+    LOGD(fmt::format("~MockSimDriver"));
 }

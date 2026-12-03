@@ -28,6 +28,11 @@
 #include "Logger.h"
 #include "platform/CrashHandler.h"
 #include "AviTabBuildSettings.h"
+#include <fmt/core.h>
+
+const char *defaultLogFilter[] = {
+    "F2", "F2", "F", "F", "", ""
+};
 
 std::shared_ptr<int> panelPowered;
 std::shared_ptr<int> panelEnabled;
@@ -53,12 +58,10 @@ PLUGIN_API int XPluginStart(char *outName, char *outSignature, char *outDescript
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
         settings = std::make_shared<avitab::Settings>(fname);
-        LOGI(fmt::format("Settings file: %s", fname.string().c_str());
+        LOGI(fmt::format("Settings file: {}", fname.string().c_str()));
 
-        // REFACTOR - switch over to the Navitab logger and get it going right at the start
-        logger::setStdOut(simDriver->getLogToStdout());
-        logger::init(simDriver->getDataRootPath());
-        LOGI(fmt::format("AviTab version " AVITAB_VERSION_STR);
+        logger::configure(simDriver->getDataRootPath(), defaultLogFilter);
+        LOGI(fmt::format("AviTab version " AVITAB_VERSION_STR));
 
         uiDriver = std::make_shared<XPlaneUiDriver>();
 
@@ -75,9 +78,9 @@ PLUGIN_API int XPluginStart(char *outName, char *outSignature, char *outDescript
             uiDriver.reset();
             simDriver.reset();
         } catch (...) {
-            LOGE(fmt::format("SimDriverBase exception while destroying");
+            LOGE(fmt::format("SimDriverBase exception while destroying"));
         }
-        LOGE(fmt::format("Exception in XPluginStart: %s", e.what());
+        LOGE(fmt::format("Exception in XPluginStart: {}", e.what()));
         strncpy(outDescription, e.what(), 255);
         return 0;
     }
@@ -92,7 +95,7 @@ PLUGIN_API int XPluginEnable(void) {
         uiDriver->enable(simDriver->getAirplanePath());
         aviTab->enable();
     } catch (const std::exception &e) {
-        LOGE(fmt::format("Exception in XPluginEnable: %s", e.what());
+        LOGE(fmt::format("Exception in XPluginEnable: {}", e.what()));
         return 0;
     }
 
@@ -106,7 +109,7 @@ PLUGIN_API void XPluginReceiveMessage(XPLMPluginID src, int msg, void *inParam) 
             uiDriver->onPlaneLoad(simDriver->getAirplanePath());
             aviTab->onPlaneLoad(uiDriver->isHeaderAppHidden());
         } catch (const std::exception &e) {
-            LOGE(fmt::format("Exception in XPluginReceiveMessage: %s", e.what());
+            LOGE(fmt::format("Exception in XPluginReceiveMessage: {}", e.what()));
         }
     } else if ((msg == XPLM_MSG_ENTERED_VR) || (msg == XPLM_MSG_EXITING_VR)) {
         uiDriver->onVRswitch();
@@ -119,13 +122,13 @@ PLUGIN_API void XPluginDisable(void) {
         uiDriver->disable();
         simDriver->disable();
     } catch (const std::exception &e) {
-        LOGE(fmt::format("Exception in XPluginDisable: %s", e.what());
+        LOGE(fmt::format("Exception in XPluginDisable: {}", e.what()));
     }
     XPLMDebugString("AviTab (" AVITAB_VERSION_STR ") - disabled\n");
 }
 
 PLUGIN_API void XPluginStop(void) {
-    LOGD(fmt::format("AviTab told to stop");
+    LOGD(fmt::format("AviTab told to stop"));
     try {
         aviTab->stop();
         uiDriver->stop();
@@ -138,11 +141,11 @@ PLUGIN_API void XPluginStop(void) {
 
         curl_global_cleanup();
     } catch (const std::exception &e) {
-        LOGE(fmt::format("Exception in XPluginStop: %s", e.what());
+        LOGE(fmt::format("Exception in XPluginStop: {}", e.what()));
     }
 
     crash::unregisterHandler();
-    LOGD(fmt::format("AviTab unloaded");
+    LOGD(fmt::format("AviTab unloaded"));
 
     XPLMDebugString("AviTab (" AVITAB_VERSION_STR ") - stopped\n");
 }

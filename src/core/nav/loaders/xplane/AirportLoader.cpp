@@ -15,8 +15,6 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <cmath>
-#include <limits>
 #include "AirportLoader.h"
 #include "NavLoaderXp.h"
 #include "nav/InMemNavDb.h"
@@ -26,6 +24,9 @@
 #include "nav/models/Runway.h"
 #include "nav/models/Region.h"
 #include "Logger.h"
+#include <fmt/core.h>
+#include <cmath>
+#include <limits>
 
 namespace xdata {
 
@@ -108,7 +109,7 @@ void AirportLoader::load(const std::filesystem::path& file) const {
         try {
             onAirportLoaded(data);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("Can't parse airport %s: %s", data.id.c_str(), e.what());
+            LOGW(fmt::format("Can't parse airport {}: {}", data.id.c_str(), e.what()));
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");
@@ -120,7 +121,7 @@ void AirportLoader::load(const std::filesystem::path& file) const {
 void AirportLoader::onAirportLoaded(const AirportData& port) const {
     if (std::isnan(port.latitude) || std::isnan(port.longitude)) {
         if (port.runways.empty() && port.heliports.empty()) {
-            LOGW(fmt::format("Airport %s has no location or landing points, discarding", port.id.c_str());
+            LOGW(fmt::format("Airport {} has no location or landing points, discarding", port.id.c_str()));
             return;
         }
     }
@@ -197,7 +198,7 @@ void AirportLoader::onAirportLoaded(const AirportData& port) const {
             heading = tr.hdgDegrees();
             length = end1Loc.surfaceDistanceTo(end2Loc) - end1.displace - end2.displace;
         } else {
-            LOGW(fmt::format("%s has runway with %d ends!", port.id.c_str(), entry.ends.size());
+            LOGW(fmt::format("{} has runway with {} ends!", port.id.c_str(), entry.ends.size()));
         }
 
         std::shared_ptr<navdb::RunwayModel> end0;
@@ -218,7 +219,7 @@ void AirportLoader::onAirportLoaded(const AirportData& port) const {
                     end0 = rwy;
                 } else {
                     airport->addRunwayEnds(end0, rwy);
-                    LOGD(fmt:format("{} runway pair {} & {}", port.id.c_str(), end0->getName().c_str(), rwy->getName().c_str()));
+                    LOGD(fmt::format("{} runway pair {} & {}", port.id.c_str(), end0->getName().c_str(), rwy->getName().c_str()));
                 }
             }
         }
@@ -263,8 +264,8 @@ void AirportLoader::patchCustomSceneryRunwaySurfaces(const AirportData& defaultA
             auto defaultSurface = defaultRwySurfaceCode.find(runwayID);
             if (defaultSurface != defaultRwySurfaceCode.end()) {
                  rwy->setSurfaceType(mapToSurfaceMaterial(defaultSurface->second));
-                 LOGD(fmt::format("For custom scenery %s, rwy %s, transparent surface overridden with %s from default scenery",
-                     customAirport->getIdent().c_str(), runwayID.c_str(), rwy->getSurfaceTypeDescription());
+                 LOGD(fmt::format("For custom scenery {}, rwy {}, transparent surface overridden with {} from default scenery",
+                     customAirport->getIdent().c_str(), runwayID.c_str(), rwy->getSurfaceTypeDescription()));
             }
         }
     });

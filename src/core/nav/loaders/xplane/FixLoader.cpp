@@ -23,6 +23,7 @@
 #include "nav/models/Airport.h"
 #include "nav/models/Region.h"
 #include "Logger.h"
+#include <fmt/core.h>
 
 namespace xdata {
 
@@ -38,7 +39,7 @@ void FixLoader::load(const std::filesystem::path& file) {
         try {
             onFixLoaded(data);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("Can't parse fix %s: %s", data.id.c_str(), e.what());
+            LOGW(fmt::format("Can't parse fix {}: {}", data.id.c_str(), e.what()));
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");

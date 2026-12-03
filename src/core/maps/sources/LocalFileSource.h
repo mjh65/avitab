@@ -40,7 +40,7 @@ private:
     std::filesystem::path makeCalibrationMetafileName(const std::string &ext);
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::filesystem::path utf8FileName;
     std::shared_ptr<apis::ChartService> chartService;
     apis::Crypto crypto;

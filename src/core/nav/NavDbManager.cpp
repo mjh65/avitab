@@ -1,11 +1,12 @@
 /* This file is part of the Avitab project. See the README and LICENSE for details. */
 
-#include <cassert>
 #include "NavDbManager.h"
 #include "InMemNavDb.h"
 #include "loaders/xplane/NavLoaderXp.h"
 #include "loaders/UserFixLoader.h"
 #include "Logger.h"
+#include <fmt/core.h>
+#include <cassert>
 
 namespace navdb {
 
@@ -39,7 +40,7 @@ void NavDbManager::loadUserFixes(const std::filesystem::path filename)
 {
     if (filename.empty()) return;
     if (!std::filesystem::exists(filename)) {
-        LOGW(fmt::format("No such user fixes file: %s", filename.string().c_str());
+        LOGW(fmt::format("No such user fixes file: {}", filename.string().c_str()));
         return;
     }
     try {
@@ -47,7 +48,7 @@ void NavDbManager::loadUserFixes(const std::filesystem::path filename)
         userFixes = loader.load(filename);
         copyUserFixes();
     } catch (...) {
-        LOGE(fmt::format("Failed to load user fixes: %s", filename.string().c_str());
+        LOGE(fmt::format("Failed to load user fixes: {}", filename.string().c_str()));
     }
 }
 
@@ -154,7 +155,7 @@ std::shared_ptr<LoadableNavDb> NavDbManager::buildXplaneDatabase(const std::list
         xpnl->load();
         return xpnl->getDatabase();
     } catch (std::exception& e) {
-        LOGE(fmt::format("Failed to load X-Plane NAV data: %s", e.what());
+        LOGE(fmt::format("Failed to load X-Plane NAV data: {}", e.what()));
     }
     return nullptr;
 }

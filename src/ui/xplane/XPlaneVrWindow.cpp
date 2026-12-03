@@ -18,8 +18,9 @@
 
 #include "XPlaneVrWindow.h"
 #include "XPlaneUiDriver.h"
-#include "Logger.h"
 #include "AviTabBuildSettings.h"
+#include "Logger.h"
+#include <fmt/core.h>
 #include <cassert>
 #include <cstring>
 
@@ -27,11 +28,11 @@ XPlaneVrWindow::XPlaneVrWindow(XPlaneUiSharedData &data)
 :   XPlaneBaseWindow(data),
     winCheckTimer(0)
 {
-    LOGI(fmt::format("XPlaneVrWindow::XPlaneVrWindow()");
+    LOGI(fmt::format("XPlaneVrWindow::XPlaneVrWindow()"));
 }
 
 void XPlaneVrWindow::create() {
-    LOGW(fmt::format("TESTING XPlaneVrWindow::create()");
+    LOGW(fmt::format("TESTING XPlaneVrWindow::create()"));
     assert(!winHandle);
     if (winHandle) return;
 

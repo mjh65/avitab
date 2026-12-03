@@ -15,10 +15,7 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <chrono>
-#include <thread>
-#include <cassert>
-#include <filesystem>
+
 #include "NavLoaderXp.h"
 #include "nav/NavDbManager.h"
 #include "nav/InMemNavDb.h"
@@ -30,6 +27,10 @@
 #include "nav/loaders/xplane/CIFPLoader.h"
 #include "nav/models/Airport.h"
 #include "Logger.h"
+#include <fmt/core.h>
+#include <chrono>
+#include <thread>
+#include <filesystem>
 
 namespace xdata {
 
@@ -55,11 +56,11 @@ XplaneNavDataLoader::XplaneNavDataLoader(const navdb::NavDbManager & parent, con
     } else {
         navDataPath = xpInstallRoot/"Resources"/"default data";
     }
-    LOGI(fmt::format("Loading %s NAV data from X-Plane v%d installation @ %s", custom?"custom":"default", xpVersion, xpInstallRoot.string().c_str());
+    LOGI(fmt::format("Loading {} NAV data from X-Plane v{} installation @ {}", custom?"custom":"default", xpVersion, xpInstallRoot.string().c_str()));
 }
 
 void XplaneNavDataLoader::discoverSceneries() {
-    LOGD(fmt::format("Discovering user sceneries...");
+    LOGD(fmt::format("Discovering user sceneries..."));
     try {
         SceneryIndexParser parser(xpInstallRoot/"Custom Scenery"/"scenery_packs.ini");
         parser.setAcceptor([this](const std::filesystem::path &entry) {
@@ -75,7 +76,7 @@ void XplaneNavDataLoader::discoverSceneries() {
         });
         parser.loadCustomScenery();
     } catch (const std::exception &e) {
-        LOGW(fmt::format("Could not load scenery_packs.ini: %s", e.what());
+        LOGW(fmt::format("Could not load scenery_packs.ini: {}", e.what()));
     }
 }
 
@@ -89,12 +90,12 @@ void XplaneNavDataLoader::load() {
     loadAirways();
     loadProcedures();
     // ISSUE - load user additions, see https://github.com/TeamAvitab/avitab/issues/58
-    LOGD(fmt::format("Building NAV data indices...");
+    LOGD(fmt::format("Building NAV data indices..."));
     xpnavdb->buildGeoIndex();
 
     auto duration = std::chrono::steady_clock::now() - startAt;
     auto millis = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
-    LOGI(fmt::format("Loaded NAV data in %.2f seconds", millis / 1000.0f);
+    LOGI(fmt::format("Loaded NAV data in {:0.2F} seconds", millis / 1000.0f));
 }
 
 bool XplaneNavDataLoader::shouldCancelLoading() {
@@ -106,10 +107,10 @@ void XplaneNavDataLoader::loadCustomScenery() {
 
     for (auto &aptDatPath: customSceneries) {
         try {
-            LOGI(fmt::format("Loading custom scenery airport from %s", aptDatPath.string().c_str());
+            LOGI(fmt::format("Loading custom scenery airport from {}", aptDatPath.string().c_str()));
             loader.load(aptDatPath);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("Unable to parse custom scenery: %s", e.what());
+            LOGW(fmt::format("Unable to parse custom scenery: {}", e.what()));
         }
     }
 }
@@ -124,52 +125,52 @@ void XplaneNavDataLoader::loadAirports() {
         aptPath = xpInstallRoot/"Global Scenery/Global Airports/Earth nav data/apt.dat";
     }
 
-    LOGD(fmt::format("Loading default airports from %s", aptPath.string().c_str());
+    LOGD(fmt::format("Loading default airports from {}", aptPath.string().c_str()));
 
     try {
         loader.load(aptPath);
     } catch (...) {
-        LOGE(fmt::format("Error during parsing, default airports did not load");
+        LOGE(fmt::format("Error during parsing, default airports did not load"));
     }
 }
 
 void XplaneNavDataLoader::loadFixes() {
     FixLoader loader(this);
     auto fixFile = navDataPath/"earth_fix.dat";
-    LOGI(fmt::format("Loading fixes from %s ...", fixFile.string().c_str());
+    LOGI(fmt::format("Loading fixes from {} ...", fixFile.string().c_str()));
     try {
         loader.load(fixFile);
     } catch (...) {
-        LOGE(fmt::format("Error during parsing, fixes were not loaded");
+        LOGE(fmt::format("Error during parsing, fixes were not loaded"));
     }
 }
 
 void XplaneNavDataLoader::loadNavaids() {
     NavaidLoader loader(this);
     auto navFile = navDataPath/"earth_nav.dat";
-    LOGI(fmt::format("Loading navaids from %s ...", navFile.string().c_str());
+    LOGI(fmt::format("Loading navaids from {} ...", navFile.string().c_str()));
     try {
         loader.load(navFile);
     } catch (...) {
-        LOGE(fmt::format("Error during parsing, navaids were not loaded");
+        LOGE(fmt::format("Error during parsing, navaids were not loaded"));
     }
 }
 
 void XplaneNavDataLoader::loadAirways() {
     AirwayLoader loader(this);
     auto awyFile = navDataPath/"earth_awy.dat";
-    LOGI(fmt::format("Loading airways from %s ...", awyFile.string().c_str());
+    LOGI(fmt::format("Loading airways from {} ...", awyFile.string().c_str()));
     try {
         loader.load(awyFile);
     } catch (...) {
-        LOGE(fmt::format("Error during parsing, airways were not loaded");
+        LOGE(fmt::format("Error during parsing, airways were not loaded"));
     }
 }
 
 void XplaneNavDataLoader::loadProcedures() {
     CIFPLoader loader(this);
     auto cifpDir = navDataPath/"CIFP";
-    LOGI(fmt::format("Loading procedures from %s/* ...", cifpDir.string().c_str());
+    LOGI(fmt::format("Loading procedures from {}/* ...", cifpDir.string().c_str()));
     xpnavdb->forEachAirport([this, &loader, cifpDir] (std::shared_ptr<navdb::Airport> ap) {
         try {
             auto apm = std::dynamic_pointer_cast<navdb::AirportModel>(ap);

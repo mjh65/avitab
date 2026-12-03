@@ -881,7 +881,7 @@ void MapApp::processCalibrationPoint(int step) {
             LOGE(fmt::format("Out of bounds lat/lon in '{}'", coords.c_str()));
             return;
         }
-        LOGI(fmt::format("From '{}', got {4.10}, {4.10}", coords.c_str(), lat, lon));
+        LOGI(fmt::format("From '{}', got {:4.10}, {:4.10}", coords.c_str(), lat, lon));
         auto pt = world::Location::fromGCS(lat, lon);
         if (step == 1) {
             map->setCalibrationPoint1(pt);
@@ -932,7 +932,7 @@ bool MapApp::handleNonNumericContent(std::string coords)  {
         auto airportLoc = airport->getLocation();
         ss << airportLoc.latDegrees() << ", " << airportLoc.lonDegrees();
         coordsField->setText(ss.str());
-        LOGI(fmt::format("Replace airport {} with {4.10}, {4.10}",
+        LOGI(fmt::format("Replace airport {} with {:4.10}, {:4.10}",
                     coordsUpper.c_str(), airportLoc.latDegrees(), airportLoc.lonDegrees()));
         return true;
     }
@@ -963,7 +963,7 @@ bool MapApp::handleNonNumericContent(std::string coords)  {
         auto fixLoc = fix->getLocation();
         ss << fixLoc.latDegrees() << ", " << fixLoc.lonDegrees();
         coordsField->setText(ss.str());
-        LOGI(fmt::format("Replace nav fix {} with {4.10}, {4.10}",
+        LOGI(fmt::format("Replace nav fix {} with {:4.10}, {:4.10}",
                     coordsUpper.c_str(), fixLoc.latDegrees(), fixLoc.lonDegrees()));
         return true;
     }

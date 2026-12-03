@@ -41,24 +41,25 @@ static void LVGLlog(lv_log_level_t level, const char *file, uint32_t line, const
     if (!log) return;
     switch (level) {
         case LV_LOG_LEVEL_WARN:
-            log->Log(file,line,logger::Logger::Severity::W,msg);
+            log->message(file,line,logger::Logger::Severity::W,msg);
             break;
         case LV_LOG_LEVEL_ERROR:
-            log->Log(file,line,logger::Logger::Severity::E,msg);
+            log->message(file,line,logger::Logger::Severity::E,msg);
             break;
         default:
-            log->Log(file,line,logger::Logger::Severity::D,msg);
+            log->message(file,line,logger::Logger::Severity::D,msg);
             break;
     }
 }
 
 LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
+    logger::Logger("lvgl"),
     driver(drv)
 {
     static bool lvglIsInitialized = false;
     if (!lvglIsInitialized) {
         // LVGL does not support de-initialization so we can only do this once
-        LVGLlog(0, reinterpret_cast<char *>(LOG.get()), 0, nullptr);
+        LVGLlog(0, reinterpret_cast<char *>(static_cast<logger::Logger *>(this)), 0, nullptr);
         lv_log_register_print_cb([] (lv_log_level_t level, const char *file, uint32_t line, const char *msg) {
             LVGLlog(level, file, line, msg);
         });

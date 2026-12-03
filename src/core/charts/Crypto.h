@@ -46,7 +46,7 @@ public:
     virtual ~Crypto();
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     mbedtls_aes_context aesCtx {};
     mbedtls_entropy_context entropySource {};
     mbedtls_ctr_drbg_context randomGenerator {};

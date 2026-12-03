@@ -15,14 +15,15 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <algorithm>
-#include <cassert>
+
 #include "FMSLoader.h"
 #include "nav/parsers/xplane/FMSParser.h"
 #include "nav/models/UserFix.h"
 #include "nav/routing/Route.h"
 #include "WorldGeometry.h"
 #include "Logger.h"
+#include <fmt/core.h>
+#include <algorithm>
 
 namespace xdata {
 
@@ -32,14 +33,14 @@ FMSLoader::FMSLoader(navdb::NavDatabase *navdb):
 }
 
 std::shared_ptr<navdb::Route> FMSLoader::load(const std::filesystem::path &fmsFilename) {
-    LOGI(fmt::format("Loading %s", fmsFilename.string().c_str());
+    LOGI(fmt::format("Loading {}", fmsFilename.string().c_str()));
     FMSParser parser(fmsFilename);
     waypoints.clear();
     parser.setAcceptor([this] (const FlightPlanNodeData &data) {
         try {
             onFMSLoaded(data);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("Can't parse FMS %d %s: %s", data.lineNum, data.line.c_str(), e.what());
+            LOGW(fmt::format("Can't parse FMS {} {}: {}", data.lineNum, data.line.c_str(), e.what()));
         }
     });
     parser.loadFMS();
@@ -50,7 +51,7 @@ std::shared_ptr<navdb::Route> FMSLoader::load(const std::filesystem::path &fmsFi
     for (auto w: waypoints) {
         ss << w.node->getIdent() << " ";
     }
-    LOGI(fmt::format("Using waypoints: %s", ss.str().c_str());
+    LOGI(fmt::format("Using waypoints: {}", ss.str().c_str()));
 
     // convert the waypoints to a Route object.
     std::vector<navdb::Route::Leg> legs;
@@ -97,7 +98,7 @@ void FMSLoader::onFMSLoaded(const FlightPlanNodeData &node) {
             break;
 
         default:
-            LOGW(fmt::format("Unknown FlightPlanNodeData type %d", int(node.type));
+            LOGW(fmt::format("Unknown FlightPlanNodeData type {}", int(node.type)));
             break;
     }
 }
@@ -108,7 +109,7 @@ void FMSLoader::appendDeparture() {
         appendDepartureAirportOrRwy();
         appendSID();
     } else {
-        LOGW(fmt::format("Unknown departure airport %s", departureAirportName.c_str());
+        LOGW(fmt::format("Unknown departure airport {}", departureAirportName.c_str()));
     }
 }
 
@@ -119,7 +120,7 @@ void FMSLoader::appendArrival() {
         appendApproach();
         appendArrivalAirportOrRwy();
     } else {
-        LOGW(fmt::format("Unknown arrival airport %s", arrivalAirportName.c_str());
+        LOGW(fmt::format("Unknown arrival airport {}", arrivalAirportName.c_str()));
     }
 
 }
@@ -135,15 +136,15 @@ void FMSLoader::appendDepartureAirportOrRwy() {
         if (oppRwy) {
             appendWaypoint(idRwyDER, oppRwy->getLocation(), "", departureAirport->getElevationFt());
         }
-        LOGI(fmt::format("Using rwy %s for %s departure", departureRunway->getIdent().c_str(),
-                    departureAirport->getIdent().c_str());
+        LOGI(fmt::format("Using rwy {} for {} departure", departureRunway->getIdent().c_str(),
+                    departureAirport->getIdent().c_str()));
     } else {
         auto w = Waypoint(departureAirport, "", departureAirport->getElevationFt());
         waypoints.push_back(w);
         if (departureRwyName.empty()) {
-            LOGI(fmt::format("No departure runway specified");
+            LOGI(fmt::format("No departure runway specified"));
         } else {
-            LOGW(fmt::format("Couldn't find runway '%s' at %s", departureRwyName.c_str(), departureAirport->getIdent().c_str());
+            LOGW(fmt::format("Couldn't find runway '{}' at {}", departureRwyName.c_str(), departureAirport->getIdent().c_str()));
         }
     }
 }
@@ -203,14 +204,14 @@ void FMSLoader::appendArrivalAirportOrRwy() {
         if (oppRwy) {
             appendWaypoint(idRwy_DER, oppRwy->getLocation(), "", arrivalAirport->getElevationFt());
         }
-        LOGI(fmt::format("Using rwy %s for %s arrival", arrivalRwy->getIdent().c_str(),
-                    arrivalAirport->getIdent().c_str());
+        LOGI(fmt::format("Using rwy {} for {} arrival", arrivalRwy->getIdent().c_str(),
+                    arrivalAirport->getIdent().c_str()));
     } else {
         waypoints.push_back(Waypoint(arrivalAirport, "", arrivalAirport->getElevationFt()));
         if (arrivalRwyName.empty()) {
-            LOGI(fmt::format("No arrival runway specified");
+            LOGI(fmt::format("No arrival runway specified"));
         } else {
-            LOGW(fmt::format("Couldn't find runway '%s' at %s", arrivalRwyName.c_str(), arrivalAirport->getIdent().c_str());
+            LOGW(fmt::format("Couldn't find runway '{}' at {}", arrivalRwyName.c_str(), arrivalAirport->getIdent().c_str()));
         }
     }
 }

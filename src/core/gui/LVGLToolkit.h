@@ -24,7 +24,7 @@
 
 namespace avitab {
 
-class LVGLToolkit {
+class LVGLToolkit : public logger::Logger {
 public:
     LVGLToolkit(std::shared_ptr<UiDriverBase> drv);
     ~LVGLToolkit();
@@ -40,7 +40,6 @@ public:
     unsigned long getFrameCount() const { return frameCounter; }
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
     std::shared_ptr<UiDriverBase> const driver;
     std::shared_ptr<Screen> mainScreen;
 

@@ -18,6 +18,7 @@
  */
 #include "OnlineSlippyMapConfig.h"
 #include "Logger.h"
+#include <fmt/core.h>
 
 namespace maps {
 
@@ -50,9 +51,9 @@ static bool parse_json_key(const nlohmann::json &j, std::string json_key,
                 if (mapName) {
                     errorSuffix = " for " + *mapName;
                 }
-                LOGE(fmt::format("    '%s' is a required config key but was not "
+                LOGF(fmt::format("    '{}' is a required config key but was not "
                               "found in the json configuration%s",
-                              json_key.c_str(), errorSuffix.c_str());
+                              json_key.c_str(), errorSuffix.c_str()));
                 throw std::runtime_error("missing required config key '" +
                                          json_key + "'" + errorSuffix);
             }
@@ -134,13 +135,12 @@ void from_json(const nlohmann::json &j, OnlineSlippyMapConfig &c) {
     parse_json_key<std::string>(j, "name", c.name, std::nullopt, std::nullopt);
 
     if (!c.enabled) {
-        LOGD(
-            "Hiding (explicitly disabled in json config) %s online map",
-            c.name.c_str());
+        LOGD(fmt::format("Hiding (explicitly disabled in json config) {} online map",
+            c.name.c_str()));
         return;
     }
 
-    LOGD(fmt::format("Enabling %s online map", c.name.c_str());
+    LOGD(fmt::format("Enabling {} online map", c.name.c_str()));
 
     parse_json_key<std::string>(j, "copyright", c.copyright, std::nullopt,
                                 c.name);
@@ -156,18 +156,18 @@ void from_json(const nlohmann::json &j, OnlineSlippyMapConfig &c) {
     sanitizeTileServers(c.servers);
     sanitizeUrl(c.url);
 
-    LOGD(fmt::format("    Map copyright: '%s'", c.copyright.c_str());
-    LOGD(fmt::format("    Servers to download tiles from: [");
+    LOGD(fmt::format("    Map copyright: '{}'", c.copyright.c_str()));
+    LOGD(fmt::format("    Servers to download tiles from: ["));
     for (const auto &s : c.servers) {
-        LOGD(fmt::format("        '%s',", s.c_str());
+        LOGD(fmt::format("        '{}',", s.c_str()));
     }
-    LOGD(fmt::format("    ]");
-    LOGD(fmt::format("    Communication protocol: '%s'", c.protocol.c_str());
-    LOGD(fmt::format("    Server URL: '%s'", c.url.c_str());
-    LOGD(fmt::format("    Min zoom level: %u", c.minZoomLevel);
-    LOGD(fmt::format("    Max zoom level: %u", c.maxZoomLevel);
-    LOGD(fmt::format("    Tile width: %upx", c.tileWidthPx);
-    LOGD(fmt::format("    Tile height: %upx", c.tileHeightPx);
+    LOGD(fmt::format("    ]"));
+    LOGD(fmt::format("    Communication protocol: '{}'", c.protocol.c_str()));
+    LOGD(fmt::format("    Server URL: '{}'", c.url.c_str()));
+    LOGD(fmt::format("    Min zoom level: {}", c.minZoomLevel));
+    LOGD(fmt::format("    Max zoom level: {}", c.maxZoomLevel));
+    LOGD(fmt::format("    Tile width: {}px", c.tileWidthPx));
+    LOGD(fmt::format("    Tile height: {}px", c.tileHeightPx));
 
     // The validation functions throw exceptions, so call them after the
     // verbose print out so in the case of an exception, the user can look

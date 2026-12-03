@@ -17,6 +17,8 @@
  */
 #pragma once
 
+#include <filesystem>
+
 namespace unzip {
     bool unzip_file(const std::filesystem::path& zip_path, const std::filesystem::path& destination_dir);
 }

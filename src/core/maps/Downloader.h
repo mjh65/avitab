@@ -33,7 +33,7 @@ public:
     std::vector<uint8_t> download(const std::string &url, bool &cancel);
     ~Downloader();
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     CURL *curl = nullptr;
     bool hideURLs = false;
 

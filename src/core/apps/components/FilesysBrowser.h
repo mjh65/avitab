@@ -43,7 +43,7 @@ private:
     void sortEntries();
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     const std::filesystem::path start;
     std::filesystem::path cwd;
     std::regex filterRegex;

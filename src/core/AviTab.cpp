@@ -133,7 +133,7 @@ private:
     void coreThreadLoop();
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::shared_ptr<Settings> settings;
     std::shared_ptr<SimDriverBase> simDriver;
     std::shared_ptr<UiDriverBase> uiDriver;

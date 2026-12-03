@@ -17,19 +17,16 @@
  */
 #pragma once
 
-#include <nlohmann/json.hpp>
 #include <filesystem>
 #include <functional>
 #include <list>
 #include <vector>
-
-namespace logger {
-class Logger;
-}
+#include <nlohmann/json.hpp>
+#include "Logger.h"
 
 namespace avitab {
 
-class Settings {
+class Settings : public logger::Logger {
 public:
     Settings(const std::filesystem::path &settingsFile);
     ~Settings();
@@ -55,7 +52,6 @@ private:
     void save();
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
     const std::filesystem::path filePath;
     std::shared_ptr<nlohmann::json> database;
     std::vector<std::pair<std::string, ListenerFunc>> listeners;

@@ -21,6 +21,7 @@
 #include "nav/InMemNavDb.h"
 #include "nav/models/Airway.h"
 #include "Logger.h"
+#include <fmt/core.h>
 
 namespace xdata {
 
@@ -36,7 +37,7 @@ void AirwayLoader::load(const std::filesystem::path &file) {
         try {
             onAirwayLoaded(data);
         } catch (const std::exception &e) {
-            LOGW(fmt::format("Can't parse airway %s: %s", data.name.c_str(), e.what());
+            LOGW(fmt::format("Can't parse airway {}: {}", data.name.c_str(), e.what()));
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");

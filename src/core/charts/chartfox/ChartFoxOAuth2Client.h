@@ -54,7 +54,7 @@ public:
     virtual ~ChartFoxOAuth2Client();
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::string const clientId;
     std::filesystem::path cacheDir;
     std::filesystem::path tokenFile;

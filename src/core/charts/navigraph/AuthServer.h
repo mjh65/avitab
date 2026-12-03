@@ -41,7 +41,7 @@ private:
 
     AuthCallback onAuth;
 
-    std::unique_ptr<logger::Logger> LOG;
+    
     int srvSock = -1;
     std::atomic_bool keepAlive { false };
     std::unique_ptr<std::thread> serverThread;

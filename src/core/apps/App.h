@@ -58,7 +58,7 @@ protected:
     }
 
 protected:
-    std::unique_ptr<logger::Logger> LOG;
+    
 
 private:
     FuncsPtr funcs;

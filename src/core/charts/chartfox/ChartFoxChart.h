@@ -50,7 +50,7 @@ public:
     const std::vector<uint8_t> getChartData() const;
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::string icao;
     std::string id;
     std::string name;

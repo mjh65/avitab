@@ -469,7 +469,7 @@ void AtoolsDbNavTranslator::extract_ilss()
     }
     exec_insert("ils", vals->str());
     std::cout << "Looking for airports for " << floatingILS.size() << " orphaned ILSs ..." << std::endl;
-    LOGI(fmt::format("ILS source data has %d orphans (no airport) - will attempt adoptions.", floatingILS.size());
+    LOGI(fmt::format("ILS source data has {} orphans (no airport) - will attempt adoptions.", floatingILS.size());
     int fixed = 0;
     for (auto ils_id: floatingILS) {
         fixed += fixup_ils(ils_id);
@@ -817,13 +817,13 @@ void AtoolsDbNavTranslator::compile_airways()
         if ((seqnum <= prevseqnum) || prevname.empty()) {
             ac.startAirway(name, atype);
         } else if (fragnum != prevfragnum) {
-            LOGI(fmt::format("Unexpected change in fragment ID while iterating airway %s:%d", prevname.c_str(), prevfragnum);
+            LOGI(fmt::format("Unexpected change in fragment ID while iterating airway {}:{}", prevname.c_str(), prevfragnum);
             ac.startAirway(name, atype);
         } else if (name != prevname) {
-            LOGI(fmt::format("Unexpected change in airway name while iterating airway %s:%d", prevname.c_str(), prevfragnum);
+            LOGI(fmt::format("Unexpected change in airway name while iterating airway {}:{}", prevname.c_str(), prevfragnum);
             ac.startAirway(name, atype);
         } else if (fixfrom != prevfix) {
-            LOGI(fmt::format("Unexpected discontinuity in waypoints while iterating airway %s:%d", prevname.c_str(), prevfragnum);
+            LOGI(fmt::format("Unexpected discontinuity in waypoints while iterating airway {}:{}", prevname.c_str(), prevfragnum);
         }
         ac.addLeg(fixfrom, fixto, direction);
 
@@ -966,13 +966,13 @@ int AtoolsDbNavTranslator::fixup_ils(int ils_id)
                 std::cerr << "Message was: " << errMsg << std::endl;
                 throw std::runtime_error("Avitab database update error");
             }
-            LOGI(fmt::format("Attached ILS %s at [%f,%f] to airport, id=%d", ilsident.c_str(), lonx, laty, i->aid);
+            LOGI(fmt::format("Attached ILS {} at [{:F},{:F}] to airport, id={}", ilsident.c_str(), lonx, laty, i->aid);
             return 1;
         }
-        LOGW(fmt::format("Could not find plausible airport for ILS %s at [%f,%f]", ilsident.c_str(), lonx, laty);
+        LOGW(fmt::format("Could not find plausible airport for ILS {} at [{:F},{:F}]", ilsident.c_str(), lonx, laty);
         return 0;
     }
-    LOGW(fmt::format("Could not find any airport for ILS %s at [%f,%f]", ilsident.c_str(), lonx, laty);
+    LOGW(fmt::format("Could not find any airport for ILS {} at [{:F},{:F}]", ilsident.c_str(), lonx, laty);
     return 0;
 }
 
@@ -984,7 +984,7 @@ void AtoolsDbNavTranslator::add_global_region_fix(const std::string &r, const st
     if (global_region_fix_ids[r].find(f) == global_region_fix_ids[r].end()) {
         global_region_fix_ids[r][f] = fid;
     } else {
-        LOGI(fmt::format("Global fix %s/%s previously added with id=%d", r.c_str(), f.c_str(), global_region_fix_ids[r][f]);
+        LOGI(fmt::format("Global fix {}/{} previously added with id={}", r.c_str(), f.c_str(), global_region_fix_ids[r][f]);
     }
 }
 
@@ -996,7 +996,7 @@ void AtoolsDbNavTranslator::add_airport_fix(int a, const std::string &f, int fid
     if (airport_fix_ids[a].find(f) == airport_fix_ids[a].end()) {
         airport_fix_ids[a][f] = fid;
     } else {
-        LOGI(fmt::format("Airport fix %d/%s previously added with id=%d", a, f.c_str(), airport_fix_ids[a][f]);
+        LOGI(fmt::format("Airport fix {}/{} previously added with id={}", a, f.c_str(), airport_fix_ids[a][f]);
     }
 }
 

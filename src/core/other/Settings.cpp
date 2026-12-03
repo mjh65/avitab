@@ -32,7 +32,8 @@ namespace avitab {
 static const int PREFS_VERSION = 3;
 
 Settings::Settings(const std::filesystem::path & settingsFile)
-:   filePath(settingsFile)
+:   logger::Logger("config"),
+    filePath(settingsFile)
 {
     database = std::make_shared<json>();
     listeners.push_back(std::make_pair("", nullptr));
@@ -41,8 +42,8 @@ Settings::Settings(const std::filesystem::path & settingsFile)
     cleanUp();
     initMissing();
     
-	//LOGD(fmt::format("Preferences json %s:", filePath.string().c_str());
-	//LOGD(fmt::format("%s", database->dump(4).c_str());
+	//LOGD(fmt::format("Preferences json {}:", filePath.string().c_str());
+	//LOGD(fmt::format("{}", database->dump(4).c_str());
 	
     // Handle older json databases which have since been updated.
     // The version number is only changed if a setting has been moved, renamed, or removed.

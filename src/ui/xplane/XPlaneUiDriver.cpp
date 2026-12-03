@@ -19,6 +19,7 @@
 #include "XPlaneUiDriver.h"
 #include "Settings.h"
 #include "Logger.h"
+#include <fmt/core.h>
 #include <XPLM/XPLMGraphics.h>
 #include "platform/OpenGLdefs.h"
 
@@ -49,7 +50,7 @@ void XPlaneUiDriver::start(std::shared_ptr<avitab::Settings> s, std::shared_ptr<
 }
 
 void XPlaneUiDriver::enable(const std::filesystem::path & aircraftDir) {
-    LOGI(fmt::format("XPlaneUiDriver::enable()");
+    LOGI(fmt::format("XPlaneUiDriver::enable()"));
 
     auto cfg = settings->get("/xplane/window");
     bool showWindow = false;
@@ -82,7 +83,7 @@ void XPlaneUiDriver::enable(const std::filesystem::path & aircraftDir) {
 }
 
 void XPlaneUiDriver::disable() {
-    LOGI(fmt::format("XPlaneUiDriver::disable()");
+    LOGI(fmt::format("XPlaneUiDriver::disable()"));
 
     XPLMUnregisterKeySniffer(onKeySniff, 0, this);
 
@@ -145,7 +146,7 @@ void XPlaneUiDriver::onPlaneLoad(const std::filesystem::path & aircraftDir) {
 }
 
 void XPlaneUiDriver::onVRswitch() {
-    LOGI(fmt::format("VR mode switch notified: now %d", isVrEnabled);
+    LOGI(fmt::format("VR mode switch notified: now {}", (int)isVrEnabled));
     auto active = currentWindow->isActive();
     currentWindow->destroy();
     currentWindow = isVrEnabled ? static_cast<XPlaneBaseWindow *>(vrWindow.get()) : static_cast<XPlaneBaseWindow *>(monitorWindow.get());

@@ -81,7 +81,7 @@ protected:
     void pushKeyInput(uint32_t c);
 
 protected:
-    std::unique_ptr<logger::Logger> LOG;
+    
 
 private:
     ResizeCallback onResize;

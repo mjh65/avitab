@@ -49,7 +49,7 @@ private:
     std::string encodeUrl(std::string url);
 
 private:
-    std::unique_ptr<logger::Logger> LOG;
+    
     std::filesystem::path cacheDirectory;
     std::shared_ptr<ChartFoxOAuth2Client> oauth;
 

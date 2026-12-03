@@ -21,7 +21,10 @@
  *   And then some tidy-up / bug fixing / defensive programming from Gemini Flash 3.5
  */
 
-#include <filesystem>
+#include "UnzipWrapper.h"
+#include "Logger.h"
+#include <fmt/core.h>
+#include <contrib/minizip/unzip.h>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -29,10 +32,6 @@
 #include <cstring>
 #include <algorithm>
 
-#include <contrib/minizip/unzip.h>
-#include "UnzipWrapper.h"
-
-#include "Logger.h"
 
 bool unzip::unzip_file(const std::filesystem::path & zip_path, const std::filesystem::path & destination_dir) {
     if (!std::filesystem::exists(zip_path)) return false;
@@ -70,8 +69,8 @@ bool unzip::unzip_file(const std::filesystem::path & zip_path, const std::filesy
         std::filesystem::path out_path = abs_destination / entry_name;
         auto out_path_length = out_path.string().length();
         if (out_path_length >= 260) {
-            LOGW(fmt::format("Destination path length (%d) is dangerously long:", out_path_length);
-            LOGW(fmt::format("%s", out_path.string().c_str());
+            LOGW(fmt::format("Destination path length ({}) is dangerously long:", out_path_length));
+            LOGW(fmt::format("{}", out_path.string().c_str()));
         }
 
         auto normal_path = std::filesystem::weakly_canonical(out_path, ec);
