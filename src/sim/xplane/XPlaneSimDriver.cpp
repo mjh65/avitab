@@ -47,7 +47,7 @@ XPlaneSimDriver::XPlaneSimDriver()
 XPlaneSimDriver::~XPlaneSimDriver() {
     // by the time we reach this point all of the X-Plane resources should have been cleaned up
     // the only remaining stuff should be handled by smart pointers, so nothing explicit to do here
-    logger::verbose("~XPlaneSimDriver");
+    LOGD(fmt::format("~XPlaneSimDriver");
 }
 
 void XPlaneSimDriver::start(std::shared_ptr<avitab::Settings> prefs, std::shared_ptr<avitab::AviTabCore> c, std::shared_ptr<XPlaneUiDriver> ui) {
@@ -434,7 +434,7 @@ std::vector<float> XPlaneSimDriver::getMagneticVariations(std::vector<world::Loc
 
     auto res = futureData.get();
     auto duration = std::chrono::steady_clock::now() - startAt;
-    LOG_INFO(0, "Time to get %d magnetic variations: %d millis", locs.size(),
+    LOGD(fmt::format("Time to get %d magnetic variations: %d millis", locs.size(),
              std::chrono::duration_cast<std::chrono::milliseconds>(duration).count());
     return res;
 }
@@ -454,7 +454,7 @@ std::string XPlaneSimDriver::getMETARForAirport(const std::string &icao) {
 
         metar = futureData.get();
         auto duration = std::chrono::steady_clock::now() - startAt;
-        logger::verbose("Time to get METAR: %d millis",
+        LOGD(fmt::format("Time to get METAR: %d millis",
             std::chrono::duration_cast<std::chrono::milliseconds>(duration).count());
     } else {
         // REFACTOR - if we decide to restore XP11 METAR, then we can do it here by scanning the METAR.rwx
@@ -486,7 +486,7 @@ int XPlaneSimDriver::getWeatherAtLocation(const world::Location &loc, const floa
         });
         std::tie(detailed, winfo) = futureData.get();
         auto duration = std::chrono::steady_clock::now() - startAt;
-        logger::verbose("Time to get Weather: %d millis",
+        LOGD(fmt::format("Time to get Weather: %d millis",
             std::chrono::duration_cast<std::chrono::milliseconds>(duration).count());
         str << "Wind ";
          if ((winfo.wind_spd_alt * world::MS_TO_KT) <= 3) {
@@ -509,8 +509,8 @@ int XPlaneSimDriver::getWeatherAtLocation(const world::Location &loc, const floa
         for (int i = 0; i < numOfCloudLayers; i++) {
             XPLMWeatherInfoClouds_t clouds;
             clouds = winfo.cloud_layers[i];
-            logger::verbose("Cloud Coverage %d: %.3f", i, clouds.coverage);
-            logger::verbose("        base %f; top %f",
+            LOGD(fmt::format("Cloud Coverage %d: %.3f", i, clouds.coverage);
+            LOGD(fmt::format("        base %f; top %f",
                  std::round(clouds.alt_base * world::M_TO_FT),
                  std::round(clouds.alt_top * world::M_TO_FT));
             if (std::round(clouds.coverage * 100) > SKY_CLEAR) {

@@ -23,6 +23,7 @@
 #include <chrono>
 #include <fstream>
 #include <filesystem>
+#include <thread>
 
 namespace platform {
 
@@ -69,6 +70,7 @@ std::string lower(const std::string &in);
 std::string upper(const std::string &in);
 
 std::string getMachineID();
+size_t getThreadID() { return std::hash<std::thread::id>()(std::this_thread::get_id()); }
 
 void openBrowser(const std::string &url);
 

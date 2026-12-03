@@ -17,10 +17,11 @@
  */
 #pragma once
 
-#include <memory>
 #include "SimDriver.h"
 #include "gui/widgets/Container.h"
 #include "AppFunctions.h"
+#include "Logger.h"
+#include <memory>
 
 namespace avitab {
 
@@ -55,6 +56,9 @@ protected:
         auto child = std::make_unique<T>(funcs);
         return child;
     }
+
+protected:
+    std::unique_ptr<logger::Logger> LOG;
 
 private:
     FuncsPtr funcs;

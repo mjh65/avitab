@@ -15,11 +15,12 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <nlohmann/json.hpp>
-#include <sstream>
+
 #include "ChartFoxChart.h"
 #include "maps/sources/DownloadedSource.h"
-#include "Logger.h"
+#include <fmt/core.h>
+#include <nlohmann/json.hpp>
+#include <sstream>
 
 namespace chartfox {
 
@@ -46,7 +47,7 @@ ChartFoxChart::ChartFoxChart(const nlohmann::json &json, int icode) {
         case 6:  category = apis::ChartCategory::APP; break;
         case 7:  category = apis::ChartCategory::APP; break;
         case 99: category = apis::ChartCategory::OTHER; break;
-        default: logger::error("UNKNOWN CATEGORY ID: %d", catNum);
+        default: LOGE(fmt::format("UNKNOWN CATEGORY ID: {}", catNum));
     }
 }
 

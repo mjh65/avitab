@@ -17,13 +17,13 @@
  */
 
 #include "MapApp.h"
-#include "Logger.h"
 #include "platform/Platform.h"
 #include "platform/cstrtod.h"
 #include "maps/sources/OnlineSlippySource.h"
 #include "maps/sources/GeoTIFFSource.h"
 #include "maps/sources/LocalFileSource.h"
 #include "maps/sources/EPSGSource.h"
+#include <fmt/core.h>
 #include <sstream>
 #include <iomanip>
 #include <cmath>
@@ -173,7 +173,7 @@ void MapApp::selectGeoTIFF() {
                 fileChooser.reset();
                 chooserContainer->setVisible(false);
             } catch (const std::exception &e) {
-                logger::warn("Couldn't open GeoTIFF %s: %s", selectedUTF8.string().c_str(), e.what());
+                LOGW(fmt::format("Couldn't open GeoTIFF {}: {}", selectedUTF8.string().c_str(), e.what()));
             }
         });
     });
@@ -204,7 +204,7 @@ void MapApp::selectMercator() {
                 }
                 mercatorDir = selectedUTF8.parent_path();
             } catch (const std::exception &e) {
-                logger::warn("Couldn't open Mercator %s: %s", selectedUTF8.string().c_str(), e.what());
+                LOGW(fmt::format("Couldn't open Mercator {}: {}", selectedUTF8.string().c_str(), e.what()));
             }
         });
     });
@@ -230,7 +230,7 @@ void MapApp::selectEPSG() {
                 fileChooser.reset();
                 chooserContainer->setVisible(false);
             } catch (const std::exception &e) {
-                logger::warn("Couldn't open EPSG %s: %s", selectedUTF8.string().c_str(), e.what());
+                LOGW(fmt::format("Couldn't open EPSG {}: {}", selectedUTF8.string().c_str(), e.what()));
             }
         });
     });
@@ -253,8 +253,8 @@ void MapApp::selectOnlineMaps(bool interactive) {
     std::ifstream mapConfigFstream(mapConfigPath);
 
     if (!mapConfigFstream) {
-        logger::error("No mapconfig.json file found in '%s'",
-                mapConfigPath.string().c_str());
+        LOGE(fmt::format("No mapconfig.json file found in '{}'",
+                mapConfigPath.string().c_str()));
         reportErrorAndSelectOnlineFallback(std::vector<std::string>{
                 "cannot load mapconfig.json from path:",
                 mapConfigPath.string()});
@@ -264,7 +264,7 @@ void MapApp::selectOnlineMaps(bool interactive) {
     // Parse the config content
     try {
         const auto &mapConfig = nlohmann::json::parse(mapConfigFstream);
-        logger::verbose("Found %u maps in %s", mapConfig.size(), mapConfigPath.string().c_str());
+        LOGD(fmt::format("Found {} maps in {}", mapConfig.size(), mapConfigPath.string().c_str()));
 
         uint32_t i = 0;
         for (const auto &item : mapConfig.items()){
@@ -275,13 +275,13 @@ void MapApp::selectOnlineMaps(bool interactive) {
             }
         }
     } catch (const nlohmann::json::exception &e) {
-        logger::error("Failed to parse '%s': %s", mapConfigPath.string().c_str(), e.what());
+        LOGE(fmt::format("Failed to parse '{}': {}", mapConfigPath.string().c_str(), e.what()));
         reportErrorAndSelectOnlineFallback(std::vector<std::string>{
                 "Failed to parse mapconfig.json",
                 "Please check the AviTab logs for more details"});
         return;
     } catch (const std::runtime_error &e) {
-        logger::error("Failed to parse '%s': %s", mapConfigPath.string().c_str(), e.what());
+        LOGE(fmt::format("Failed to parse '{}': {}", mapConfigPath.string().c_str(), e.what()));
         reportErrorAndSelectOnlineFallback(std::vector<std::string>{
                 "Failed to parse mapconfig.json:",
                 e.what(),
@@ -293,7 +293,7 @@ void MapApp::selectOnlineMaps(bool interactive) {
     // Give a hint to the user that they need to populate the config and
     // point the user to documentation
     if (slippyMapNames.size() == 0) {
-        logger::warn("No enabled online maps found in %s", mapConfigPath.string().c_str());
+        LOGW(fmt::format("No enabled online maps found in {}", mapConfigPath.string().c_str()));
         reportErrorAndSelectOnlineFallback(std::vector<std::string>{
                 "No enabled online maps found in mapconfig.json",
                 "Please read the docs to learn how you can add your own",
@@ -661,7 +661,7 @@ void MapApp::selectUserFixesFile() {
                 generalConfig.userFixesFile = selectedUTF8.u8string();
                 generalConfig.update();
             } catch (const std::exception &e) {
-                logger::warn("Couldn't open user fix file '%s': %s", selectedUTF8.string().c_str(), e.what());
+                LOGW(fmt::format("Couldn't open user fix file '{}': {}", selectedUTF8.string().c_str(), e.what()));
             }
         });
     });
@@ -817,7 +817,7 @@ double MapApp::getCoordinate(const std::string &input) {
     // Validate characters, since may use physical keyboard to input
     std::size_t found = input.find_first_not_of("+-1234567890. ");
     if (found != std::string::npos)  {
-        LOG_ERROR("Error parsing calibration coordinate '%s', invalid character '%c'", input.c_str(), input[found]);
+        LOGE(fmt::format("Error parsing calibration coordinate '{}', invalid character '{}'", input.c_str(), input[found]));
         throw std::invalid_argument("Invalid character in coordinate string");
     }
 
@@ -840,7 +840,7 @@ double MapApp::getCoordinate(const std::string &input) {
         while(std::getline(iss, token, ' ')) {
             double value = std::abs(std::stod(token));
             if ((divisor > 1) && (value >= 60)) {
-                LOG_ERROR("Error parsing DMS or DM calibration coordinate %s, value (%f) >= 60", coordStr.c_str(), value);
+                LOGE(fmt::format("Error parsing DMS or DM calibration coordinate {}, value ({}) >= 60", coordStr.c_str(), value));
                 throw std::invalid_argument("Invalid DMS or DM coordinates");
             }
             coord += value / divisor;
@@ -861,11 +861,11 @@ void MapApp::processCalibrationPoint(int step) {
     auto it = coords.find(',');
     if (it == std::string::npos) {
         if (step <= 2) {
-             LOG_INFO(1, "No ',' found, returning, step = %d", step);
+             LOGI(fmt::format("No ',' found, returning, step = {}", step));
              return;
         } else {
              double angle = getCoordinate(coords);
-             LOG_INFO(1, "Found angle %f", angle);
+             LOGI(fmt::format("Found angle {}", angle));
              map->setCalibrationAngle(angle);
              finalizeCalibration(map->getCalibrationReport());
              return;
@@ -878,10 +878,10 @@ void MapApp::processCalibrationPoint(int step) {
         double lat = getCoordinate(latStr);
         double lon = getCoordinate(lonStr);
         if ((std::abs(lat) > 90) || (std::abs(lon) > 180)) {
-            LOG_ERROR("Out of bounds lat/lon in '%s'", coords.c_str());
+            LOGE(fmt::format("Out of bounds lat/lon in '{}'", coords.c_str()));
             return;
         }
-        LOG_INFO(1, "From '%s', got %4.10f, %4.10f", coords.c_str(), lat, lon);
+        LOGI(fmt::format("From '{}', got {4.10}, {4.10}", coords.c_str(), lat, lon));
         auto pt = world::Location::fromGCS(lat, lon);
         if (step == 1) {
             map->setCalibrationPoint1(pt);
@@ -894,7 +894,7 @@ void MapApp::processCalibrationPoint(int step) {
             finalizeCalibration(map->getCalibrationReport());
         }
     } catch (const std::exception &e) {
-        LOG_ERROR("Failed to parse '%s': %s", coords.c_str(), e.what());
+        LOGE(fmt::format("Failed to parse '{}': {}", coords.c_str(), e.what()));
     }
     rotateButton->setVisible(false);
 }
@@ -932,8 +932,8 @@ bool MapApp::handleNonNumericContent(std::string coords)  {
         auto airportLoc = airport->getLocation();
         ss << airportLoc.latDegrees() << ", " << airportLoc.lonDegrees();
         coordsField->setText(ss.str());
-        LOG_INFO(1, "Replace airport %s with %4.10f, %4.10f",
-                    coordsUpper.c_str(), airportLoc.latDegrees(), airportLoc.lonDegrees());
+        LOGI(fmt::format("Replace airport {} with {4.10}, {4.10}",
+                    coordsUpper.c_str(), airportLoc.latDegrees(), airportLoc.lonDegrees()));
         return true;
     }
 
@@ -945,7 +945,7 @@ bool MapApp::handleNonNumericContent(std::string coords)  {
 
     std::string region(coordsUpper.begin(), coordsUpper.begin() + it);
     std::string id(coordsUpper.begin() + it + 1, coordsUpper.end());
-    LOG_INFO(1,"Looking for nav fix region='%s', id='%s'", region.c_str(), id.c_str());
+    LOGI(fmt::format("Looking for nav fix region='{}', id='{}'", region.c_str(), id.c_str()));
     std::shared_ptr<navdb::Fix> fix;
     if (it == 2) {
         // Two-letter code - try ICAO region
@@ -963,8 +963,8 @@ bool MapApp::handleNonNumericContent(std::string coords)  {
         auto fixLoc = fix->getLocation();
         ss << fixLoc.latDegrees() << ", " << fixLoc.lonDegrees();
         coordsField->setText(ss.str());
-        LOG_INFO(1, "Replace nav fix %s with %4.10f, %4.10f",
-                    coordsUpper.c_str(), fixLoc.latDegrees(), fixLoc.lonDegrees());
+        LOGI(fmt::format("Replace nav fix {} with {4.10}, {4.10}",
+                    coordsUpper.c_str(), fixLoc.latDegrees(), fixLoc.lonDegrees()));
         return true;
     }
     return false;

@@ -15,16 +15,17 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <sstream>
-#include <iomanip>
-#include <chrono>
-#include <nlohmann/json.hpp>
-#include <curl/curl.h>
+
 #include "ChartFoxAPI.h"
 #include "platform/Platform.h"
 #include "platform/CrashHandler.h"
-#include "Logger.h"
 #include "AviTabBuildSettings.h"
+#include <nlohmann/json.hpp>
+#include <fmt/core.h>
+#include <curl/curl.h>
+#include <sstream>
+#include <iomanip>
+#include <chrono>
 
 namespace chartfox {
 
@@ -48,7 +49,7 @@ bool ChartFoxAPI::isAuthenticated() {
             return true;
         }
     } catch (const std::exception &e) {
-        logger::warn("ChartFox: isAuthenticated attempt failed: %s", e.what());
+        LOGW(fmt::format("ChartFox: isAuthenticated attempt failed: {}", e.what()));
     }
     oauth->logout();
     return false;
@@ -115,7 +116,7 @@ ChartFoxAPI::ChartsList ChartFoxAPI::getChartsFor(const std::string& icao) {
                         charts.insert(std::make_pair(icao, chart));
                         ++code;
                     } catch (const std::exception &e) {
-                        logger::verbose("Ignoring chart: %s", e.what());
+                        LOGD(fmt::format("Ignoring chart: {}", e.what()));
                     }
                 }
             }
@@ -126,7 +127,7 @@ ChartFoxAPI::ChartsList ChartFoxAPI::getChartsFor(const std::string& icao) {
             }
         }
     } catch (const std::exception &e) {
-        logger::warn("Error fetching charts for %s: %s", icao.c_str(), e.what());
+        LOGW(fmt::format("Error fetching charts for {}: {}", icao.c_str(), e.what()));
     }
 #else
     // this version uses the non-grouped charts API
@@ -147,7 +148,7 @@ ChartFoxAPI::ChartsList ChartFoxAPI::getChartsFor(const std::string& icao) {
             }
         }
     } catch (const std::exception &e) {
-        logger::warn("Error fetching charts for %s: %s", icao.c_str(), e.what());
+        LOGW(fmt::format("Error fetching charts for {}: {}", icao.c_str(), e.what()));
     }
 #endif
 
@@ -166,9 +167,9 @@ void ChartFoxAPI::loadChart(std::shared_ptr<ChartFoxChart> chart) {
             chartGeoref = nlohmann::to_string(respJson.at("georefs"));
             chart->setURL(chartUrl);
             chart->setCalibrationMetadata(chartGeoref);
-            logger::info("georefs=%s", chartGeoref.c_str());
+            LOGI(fmt::format("georefs={}", chartGeoref.c_str()));
         } catch (const std::exception &e) {
-            logger::warn("Unable to obtain URL for chart: %s, %s", chart->getICAO().c_str(), chart->getName().c_str());
+            LOGW(fmt::format("Unable to obtain URL for chart: {}, {}", chart->getICAO().c_str(), chart->getName().c_str()));
             return;
         }
     }

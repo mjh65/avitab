@@ -17,19 +17,13 @@
  */
 #pragma once
 
+#include "ChartFoxChart.h"
+#include "ChartFoxOAuth2Client.h"
+#include "Logger.h"
 #include <string>
 #include <memory>
 #include <vector>
-#include <map>
-#include <functional>
-#include <mutex>
-#include <condition_variable>
-#include <nlohmann/json_fwd.hpp>
-#include "image/Image.h"
-#include "image/TTFStamper.h"
-#include "charts/APICall.h"
-#include "ChartFoxOAuth2Client.h"
-#include "ChartFoxChart.h"
+#include <filesystem>
 
 namespace chartfox {
 
@@ -55,6 +49,7 @@ private:
     std::string encodeUrl(std::string url);
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::filesystem::path cacheDirectory;
     std::shared_ptr<ChartFoxOAuth2Client> oauth;
 

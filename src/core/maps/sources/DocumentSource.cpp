@@ -15,11 +15,12 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "DocumentSource.h"
+#include "platform/Platform.h"
+#include <fmt/core.h>
 #include <stdexcept>
 #include <sstream>
-#include "DocumentSource.h"
-#include "Logger.h"
-#include "platform/Platform.h"
 
 namespace maps {
 
@@ -35,7 +36,7 @@ DocumentSource::DocumentSource(const std::vector<uint8_t> &data, const std::stri
 
 void DocumentSource::loadProvidedCalibrationMetadata(std::string calibrationMetadata) {
     if ((calibrationMetadata == "") || (calibrationMetadata == "[]")) {
-        logger::warn("No calibration metadata");
+        LOGW(fmt::format("No calibration metadata"));
     } else {
         calibration.fromJsonString(calibrationMetadata, rasterizer.getAspectRatio(0));
         rotateAngle = calibration.getPreRotate();

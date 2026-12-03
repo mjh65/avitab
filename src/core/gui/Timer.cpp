@@ -16,15 +16,16 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "Timer.h"
+#include "platform/Platform.h"
+#include <fmt/core.h>
 #include <thread>
-#include "Logger.h"
 
 namespace avitab {
 
 Timer::Timer(TimerFunc callback, int periodMs):
     func(callback)
 {
-    logger::verbose("Creating timer in thread %d", std::this_thread::get_id());
+    LOGD(fmt::format("Creating timer in thread {}", platform::getThreadID()));
     task = lv_task_create([] (lv_task_t *tsk) {
         Timer *tmr = (Timer *)(tsk->user_data);
         bool wantContinue = tmr->func();
@@ -42,7 +43,7 @@ void Timer::stop() {
 }
 
 Timer::~Timer() {
-    logger::verbose("Destroying timer in thread %d", std::this_thread::get_id());
+    LOGD(fmt::format("Destroying timer in thread {}", platform::getThreadID()));
     stop();
 }
 

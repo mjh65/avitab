@@ -15,12 +15,13 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "ChartFoxOAuth2Client.h"
+#include "platform/Platform.h"
+#include <fmt/core.h>
+#include <nlohmann/json.hpp>
 #include <sstream>
 #include <stdexcept>
-#include <nlohmann/json.hpp>
-#include "ChartFoxOAuth2Client.h"
-#include "Logger.h"
-#include "platform/Platform.h"
 
 namespace chartfox {
 
@@ -46,7 +47,7 @@ void ChartFoxOAuth2Client::setCacheDirectory(const std::filesystem::path& dir)
 bool ChartFoxOAuth2Client::relogin()
 {
     // since the access token lasts for a year relogin hasn't been implemented
-    logger::verbose("ChartFoxOAuth2Client::relogin() UNIMPLEMENTED");
+    UNIMPLEMENTED("ChartFoxOAuth2Client::relogin()");
     return false;
 }
 
@@ -198,7 +199,7 @@ void ChartFoxOAuth2Client::tryWithRelogin(std::function<void()> f)
         f();
     } catch (const apis::HTTPException &e) {
         if (e.getStatusCode() == apis::HTTPException::UNAUTHORIZED || e.getStatusCode() == apis::HTTPException::FORBIDDEN) {
-            logger::info("Access token expired, trying refresh_token");
+            LOGI(fmt::format("Access token expired, trying refresh_token"));
             if (relogin()) {
                 restClient.setBearer(accessToken);
                 f();

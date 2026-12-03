@@ -15,13 +15,14 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "Downloader.h"
+#include "AviTabBuildSettings.h"
+#include <curl/curl.h>
+#include <fmt/core.h>
 #include <sstream>
 #include <stdexcept>
 #include <cstring>
-#include <curl/curl.h>
-#include "Downloader.h"
-#include "Logger.h"
-#include "AviTabBuildSettings.h"
 
 namespace maps {
 
@@ -38,9 +39,9 @@ void Downloader::setHideURLs(bool hide) {
 
 std::vector<uint8_t> Downloader::download(const std::string& url, bool &cancel) {
     if (!hideURLs) {
-        logger::verbose("Downloading '%s'", url.c_str());
+        LOGD(fmt::format("Downloading '{}'", url.c_str()));
     } else {
-        logger::verbose("Downloading...");
+        LOGD(fmt::format("Downloading..."));
     }
 
     std::vector<uint8_t> downloadBuf;

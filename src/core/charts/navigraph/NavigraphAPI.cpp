@@ -15,15 +15,16 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <sstream>
-#include <iomanip>
-#include <chrono>
-#include <nlohmann/json.hpp>
+
 #include "NavigraphAPI.h"
 #include "platform/Platform.h"
 #include "platform/CrashHandler.h"
-#include "Logger.h"
 #include "AviTabBuildSettings.h"
+#include <nlohmann/json.hpp>
+#include <fmt/core.h>
+#include <sstream>
+#include <iomanip>
+#include <chrono>
 
 namespace navigraph {
 
@@ -83,7 +84,7 @@ NavigraphAPI::ChartsList NavigraphAPI::getChartsFor(const std::string& icao) {
             charts.insert(std::make_pair(icao, chart));
         }
     } catch (const std::exception &e) {
-        logger::warn("Error fetching charts: %s", e.what());
+        LOGW(fmt::format("Error fetching charts: {}", e.what()));
     }
 
     return res;
@@ -198,7 +199,7 @@ std::unique_ptr<img::Image> NavigraphAPI::getChartImageFromURL(const std::string
     std::vector<uint8_t> pngData = oidc->getBinary(signedUrl);
     auto img = std::make_unique<img::Image>();
     img->loadEncodedData(pngData, false);
-    logger::verbose("Chart decoded, %dx%d px", img->getWidth(), img->getHeight());
+    LOGD(fmt::format("Chart decoded, {}x{} px", img->getWidth(), img->getHeight()));
     if (img->getWidth()  == 0 || img->getHeight() == 0) {
         throw std::runtime_error("Invalid chart image");
     }

@@ -18,6 +18,7 @@
 
 #include "DocumentsApp.h"
 #include "Logger.h"
+#include <fmt/core.h>
 #include <cassert>
 
 namespace avitab {
@@ -179,7 +180,7 @@ void DocumentsApp::createDocumentTab(const std::filesystem::path &docPath) {
     try {
         loadFile(tab, docPath);
     } catch (const std::exception &e) {
-        logger::warn("Couldn't load file: %s", e.what());
+        LOGW(fmt::format("Couldn't load file: {}", e.what()));
     }
 
     pages.push_back(tab);

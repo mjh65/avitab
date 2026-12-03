@@ -60,7 +60,6 @@ private:
     bool isChartfoxGeoreferenced = false;
     bool offsetAngleDefined = false;
     std::string report{"No calibration"};
-    bool dbg = false;
 
     LinearEquation leWorldToPixels;
     LinearEquation lePixelsToWorld;

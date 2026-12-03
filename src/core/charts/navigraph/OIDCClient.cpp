@@ -15,12 +15,13 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "OIDCClient.h"
+#include "platform/Platform.h"
+#include <nlohmann/json.hpp>
+#include <fmt/core.h>
 #include <sstream>
 #include <stdexcept>
-#include <nlohmann/json.hpp>
-#include "OIDCClient.h"
-#include "Logger.h"
-#include "platform/Platform.h"
 
 namespace navigraph {
 
@@ -65,7 +66,7 @@ bool OIDCClient::relogin() {
         reply = restClient.post("https://identity.api.navigraph.com/connect/token", request, cancelToken);
     } catch (const apis::HTTPException &e) {
         // token no longer valid
-        logger::verbose("Refresh token no longer valid");
+        LOGD(fmt::format("Refresh token no longer valid"));
         logout();
         return false;
     }
@@ -73,7 +74,7 @@ bool OIDCClient::relogin() {
     try {
         handleToken(reply, restClient.getCookies());
     } catch (const std::exception &e) {
-        logger::error("Relogin failed: %s", e.what());
+        LOGE(fmt::format("Relogin failed: {}", e.what()));
         return false;
     }
     return true;
@@ -115,7 +116,7 @@ void OIDCClient::onAuthReply(const std::map<std::string, std::string> &authInfo)
      *  state: the state that we passed in the link
      */
 
-    logger::verbose("Checking phase 1 tokens");
+    LOGD(fmt::format("Checking phase 1 tokens"));
 
     std::map<std::string, std::string> replyFields;
     // check our state
@@ -126,7 +127,7 @@ void OIDCClient::onAuthReply(const std::map<std::string, std::string> &authInfo)
     if (it->second != state) {
         throw std::runtime_error("Invalid state, the link only works once!");
     }
-    logger::verbose("State: Check");
+    LOGD(fmt::format("State: Check"));
 
     // check id token
     it = authInfo.find("id_token");
@@ -163,7 +164,7 @@ void OIDCClient::handleToken(const std::string& inputJson, const std::map<std::s
     refreshToken = data.at("refresh_token");
     cookieJar = cookies;
 
-    logger::verbose("Checking phase 2 token");
+    LOGD(fmt::format("Checking phase 2 token"));
     loadIDToken(false);
     storeTokens();
 }
@@ -182,7 +183,7 @@ void OIDCClient::loadIDToken(bool checkNonce) {
         if (data.at("nonce") != nonce) {
             throw std::runtime_error("Invalid nonce");
         }
-        logger::verbose("Nonce: Check");
+        LOGD(fmt::format("Nonce: Check"));
     }
     if (data.at("iss") != "https://identity.api.navigraph.com") {
         throw std::runtime_error("Invalid issuer in ID token");
@@ -192,7 +193,7 @@ void OIDCClient::loadIDToken(bool checkNonce) {
         accountName = data.at("preferred_username");
     } catch (const std::exception &e) {
         // from times before we had the userinfo claim
-        logger::info("Falling back to name instead of preferred_usnername due to old token");
+        LOGI(fmt::format("Falling back to name instead of preferred_usnername due to old token"));
         accountName = data.at("name");
     }
 }
@@ -254,7 +255,7 @@ void OIDCClient::tryWithRelogin(std::function<void()> f) {
         f();
     } catch (const apis::HTTPException &e) {
         if (e.getStatusCode() == apis::HTTPException::UNAUTHORIZED || e.getStatusCode() == apis::HTTPException::FORBIDDEN) {
-            logger::info("Access token expired, trying refresh_token");
+            LOGI(fmt::format("Access token expired, trying refresh_token"));
             if (relogin()) {
                 restClient.setBearer(accessToken);
                 f();
@@ -280,10 +281,10 @@ void OIDCClient::loadTokens() {
         nlohmann::json tokens = nlohmann::json::parse(tokenStr);
         refreshToken = tokens.at("refresh_token");
         idToken = tokens.at("id_token");
-        logger::verbose("Checking stored token");
+        LOGD(fmt::format("Checking stored token"));
         loadIDToken(false);
     } catch (const std::exception &e) {
-        logger::error("Couldn't decrypt login");
+        LOGE(fmt::format("Couldn't decrypt login"));
         refreshToken.clear();
         accessToken.clear();
         idToken.clear();

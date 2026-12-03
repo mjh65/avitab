@@ -33,7 +33,7 @@ template<typename T>
 DataRefImport<T>::DataRefImport(const std::string& name, T defaultValue) {
     handle = XPLMFindDataRef(name.c_str());
     if (!handle) {
-        logger::warn("DataRef '%s' not available, using defaults");
+        LOGW(fmt::format("DataRef '%s' not available, using defaults");
         overrideValue = defaultValue;
     }
 }

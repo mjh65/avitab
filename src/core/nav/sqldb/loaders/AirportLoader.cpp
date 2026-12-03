@@ -224,7 +224,7 @@ void AirportLoader::addRunways()
     // now add the runways to the airport, as pairs
     for (auto p: pairs) {
         if (p.second.n != 2) {
-            logger::info("Ignoring unpaired runway at airport %s", a->getID().c_str());
+            LOGI(fmt::format("Ignoring unpaired runway at airport %s", a->getID().c_str());
             continue;
         }
         auto r1 = p.second.forward;
@@ -287,14 +287,14 @@ void AirportLoader::addLocalizers(std::vector<std::shared_ptr<world::Fix>> *fixe
         auto description = name;
         if (description.size() > 3) description.resize(3);
         if (fixIsLocOnly.find(description) == fixIsLocOnly.end()) {
-            logger::warn("Fix %s (%s) is not recognised as ILS or LOC", ils_ident.c_str(), name.c_str());
+            LOGW(fmt::format("Fix %s (%s) is not recognised as ILS or LOC", ils_ident.c_str(), name.c_str());
             continue;
         }
 
         // if we don't have a runway [end] with this ID then skip it
         auto reid = q->getInt(2);
         if (rws.find(reid) == rws.end()) {
-            logger::warn("ILS/LOC %s has unknown runway end id %d", ils_ident.c_str(), reid);
+            LOGW(fmt::format("ILS/LOC %s has unknown runway end id %d", ils_ident.c_str(), reid);
             continue;
         }
 
@@ -401,7 +401,7 @@ void AirportLoader::addProcedures()
             }
             apprs[name]->addVariant(procId, runway, SqlLoadManager::toVector(f0, fn, vias));
         } else {
-            logger::warn("Procedure %s @ %s has unknown type %s", name.c_str(), ident.c_str(), type.c_str());
+            LOGW(fmt::format("Procedure %s @ %s has unknown type %s", name.c_str(), ident.c_str(), type.c_str());
         }
     }
 

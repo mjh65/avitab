@@ -15,7 +15,7 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include "Logger.h"
+
 #include "AppLauncher.h"
 #include "ChartsApp.h"
 #include "NotesApp.h"
@@ -26,6 +26,8 @@
 #include "MapApp.h"
 #include "ProvidersApp.h"
 #include "image/Image.h"
+#include "Logger.h"
+#include <fmt/core.h>
 
 namespace avitab {
 
@@ -90,7 +92,7 @@ void AppLauncher::addEntry(const std::string& name, const std::filesystem::path&
     try {
         iconImg.loadImageFile(icon);
     } catch (const std::exception &e) {
-        logger::warn("Couldn't load icon %s: %s", icon.string().c_str(), e.what());
+        LOGW(fmt::format("Couldn't load icon {}: {}", icon.string().c_str(), e.what()));
     }
 
     Entry entry;

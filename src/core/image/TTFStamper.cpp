@@ -15,12 +15,13 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "TTFStamper.h"
+#include "platform/Platform.h"
+#include <fmt/core.h>
 #include <stdexcept>
 #include <cmath>
 #include <filesystem>
-#include "TTFStamper.h"
-#include "Logger.h"
-#include "platform/Platform.h"
 
 namespace {
 std::filesystem::path fontDir;
@@ -37,7 +38,7 @@ TTFStamper::TTFStamper(const std::filesystem::path &fontName) {
     auto fontFile = fontDir / fontName;
     error = FT_New_Face(ft, fontFile.string().c_str(), 0, &fontFace);
     if (error) {
-        logger::verbose("Couldn't load desired font, using fallback font");
+        LOGD(fmt::format("Couldn't load desired font, using fallback font"));
         loadInternalFont();
     }
     setSize(fontSize);

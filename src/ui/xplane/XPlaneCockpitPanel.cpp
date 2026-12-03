@@ -121,7 +121,7 @@ void XPlaneCockpitPanel::onPlaneLoad(const std::filesystem::path &aircraftDir) {
 
         create(left, bottom, width, height, panelMode, enable);
     } catch (const std::exception &e) {
-        logger::info("No panel config - window only mode");
+        LOGI(fmt::format("No panel config - window only mode");
         destroy();
     }
 }
@@ -134,7 +134,7 @@ void XPlaneCockpitPanel::onVRswitch(bool inVR) {
 }
 
 void XPlaneCockpitPanel::create(int left, int bottom, int width, int height, PanelMode mode, bool enable) {
-    logger::info("Creating cockpit panel @ %d,%d size %dx%d mode=%s",
+    LOGI(fmt::format("Creating cockpit panel @ %d,%d size %dx%d mode=%s",
                 left,bottom, width,height,
                 mode == PanelMode::CAPTURE_WINDOW ? "capture" : (mode == PanelMode::COMMAND_ONLY ? "hybrid" : "managed"));
 
@@ -157,7 +157,7 @@ void XPlaneCockpitPanel::create(int left, int bottom, int width, int height, Pan
 }
 
 void XPlaneCockpitPanel::destroy() {
-    logger::info("Destroying cockpit panel");
+    LOGI(fmt::format("Destroying cockpit panel");
 
     if (captureWindowHandle) {
         XPLMDestroyWindow(captureWindowHandle);
@@ -270,19 +270,19 @@ void XPlaneCockpitPanel::createCaptureWindow() {
 
 void XPlaneCockpitPanel::setupVRCapture() {
     if (!buttonRef) {
-        logger::warn("Could not setup VR trigger check: button values ref not found");
+        LOGW(fmt::format("Could not setup VR trigger check: button values ref not found");
         return;
     }
 
     int triggerIndex = (ptrdiff_t) XPLMFindCommand("sim/VR/reserved/select");
     if (triggerIndex == 0) {
-        logger::warn("Could not setup VR trigger check: command not found");
+        LOGW(fmt::format("Could not setup VR trigger check: command not found");
         return;
     }
 
     auto assignmentsRef = XPLMFindDataRef("sim/joystick/joystick_button_assignments");
     if (!assignmentsRef) {
-        logger::warn("Could not setup VR trigger check: assignments ref not found");
+        LOGW(fmt::format("Could not setup VR trigger check: assignments ref not found");
         return;
     }
 
@@ -295,7 +295,7 @@ void XPlaneCockpitPanel::setupVRCapture() {
     }
 
     if (vrTriggerIndices.empty()) {
-        logger::warn("Could not setup VR trigger check: trigger assignment not found");
+        LOGW(fmt::format("Could not setup VR trigger check: trigger assignment not found");
         return;
     }
 }
@@ -388,7 +388,7 @@ bool XPlaneCockpitPanel::panelClickXYtoAvitabXY(float & px, float & py, int & mx
 #if 0 // this is stuff that I think is panel-specific
 
 void XPlaneUiDriver::createPanel(int left, int bottom, int width, int height, PanelControlMode mode) {
-    logger::info("Creating panel @ %d,%d size %dx%d mode=%s",
+    LOGI(fmt::format("Creating panel @ %d,%d size %dx%d mode=%s",
         left,bottom, width,height,
         mode == PanelControlMode::CAPTURE_WINDOW ? "capture" : (mode == PanelControlMode::COMMAND_ONLY ? "hybrid" : "managed"));
     if (captureWindow) {
@@ -412,7 +412,7 @@ void XPlaneUiDriver::createPanel(int left, int bottom, int width, int height, Pa
 }
 
 void XPlaneUiDriver::hidePanel() {
-    logger::info("Removing/hiding panel");
+    LOGI(fmt::format("Removing/hiding panel");
     if (captureWindow) {
         XPLMDestroyWindow(captureWindow);
         captureWindow = {};

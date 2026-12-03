@@ -74,7 +74,7 @@ EnvData DataCache::getLocationData(const avitab::AircraftID plane, const Locatio
 }
 
 XPLMDataRef DataCache::createDataRef(const std::string& dataRef) {
-    logger::verbose("Caching data ref %s", dataRef.c_str());
+    LOGD(fmt::format("Caching data ref %s", dataRef.c_str());
     XPLMDataRef ref = XPLMFindDataRef(dataRef.c_str());
     if (!ref) {
         throw std::runtime_error("Invalid ref: " + dataRef);

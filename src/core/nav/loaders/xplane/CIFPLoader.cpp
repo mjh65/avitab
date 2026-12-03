@@ -37,7 +37,7 @@ void CIFPLoader::load(std::shared_ptr<navdb::AirportModel> airport, const std::f
         try {
             onProcedureLoaded(airport, cifp);
         } catch (const std::exception &e) {
-            logger::warn("CIFP error in %s: %s", cifp.id.c_str(), e.what());
+            LOGW(fmt::format("CIFP error in %s: %s", cifp.id.c_str(), e.what());
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");

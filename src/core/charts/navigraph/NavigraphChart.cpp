@@ -15,10 +15,11 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <nlohmann/json.hpp>
+
 #include "NavigraphChart.h"
 #include "maps/sources/ImageSource.h"
-#include "Logger.h"
+#include <fmt/core.h>
+#include <nlohmann/json.hpp>
 
 namespace navigraph {
 
@@ -102,9 +103,9 @@ std::shared_ptr<img::TileSource> NavigraphChart::createTileSource(bool nightMode
             src->attachCalibration2(geoRef.x2 * w, geoRef.y2 * h, geoRef.lat2, geoRef.lon2, 0);
             src->attachCalibration3Angle(0);
         } catch (const std::exception &e) {
-            logger::verbose("Invalid geo reference for chart: %s", e.what());
+            LOGD(fmt::format("Invalid geo reference for chart: {}", e.what()));
         }
-        logger::verbose("Attached geo-reference to chart");
+        LOGD(fmt::format("Attached geo-reference to chart"));
     }
 
     return src;

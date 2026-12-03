@@ -17,9 +17,6 @@
  */
 #pragma once
 
-#include <vector>
-#include <memory>
-#include <thread>
 #include "APICall.h"
 #include "Chart.h"
 #include "charts/localfile/LocalFileAPI.h"
@@ -27,6 +24,10 @@
 #include "charts/chartfox/ChartFoxAPI.h"
 #include "charts/Crypto.h"
 #include "maps/Downloader.h"
+#include "Logger.h"
+#include <vector>
+#include <memory>
+#include <thread>
 
 namespace apis {
 
@@ -58,6 +59,7 @@ public:
     std::string getCalibrationMetadataForHash(std::string hash) const;
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::shared_ptr<navigraph::NavigraphAPI> navigraph;
     std::shared_ptr<chartfox::ChartFoxAPI> chartFox;
     std::shared_ptr<localfile::LocalFileAPI> localFile;

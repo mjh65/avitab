@@ -26,6 +26,7 @@
 #include "charts/Crypto.h"
 #include "charts/RESTClient.h"
 #include "ChartFoxAuthServer.h"
+#include "Logger.h"
 
 namespace chartfox {
 
@@ -53,6 +54,7 @@ public:
     virtual ~ChartFoxOAuth2Client();
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::string const clientId;
     std::filesystem::path cacheDir;
     std::filesystem::path tokenFile;

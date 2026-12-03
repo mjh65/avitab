@@ -20,7 +20,7 @@
 #include "RouteApp.h"
 #include "nav/routing/RouteFinder.h"
 #include "nav/loaders/xplane/FMSLoader.h"
-#include "Logger.h"
+#include <fmt/core.h>
 
 namespace avitab {
 
@@ -310,7 +310,7 @@ void RouteApp::selectFlightPlanFile() {
                 showRoute();
             } catch (const std::exception &e) {
                 showDeparturePage();
-                logger::warn("Couldn't load FMS file '%s': %s", selectedUTF8.string().c_str(), e.what());
+                LOGW(fmt::format("Couldn't load FMS file '{}': {}", selectedUTF8.string().c_str(), e.what()));
                 showError("Couldn't load FMS file, see Avitab.log");
                 return;
             }
@@ -342,7 +342,7 @@ void RouteApp::loadRouteFromFMS(const std::filesystem::path &fmsFilename)
     auto navdb = api().getNavDatabase();
     xdata::FMSLoader loader(navdb.get());
     auto route = loader.load(fmsFilename); // throws exception if route has no legs
-    logger::info("Loaded route with %d waypoints from %s", route->size(), fmsFilename.string().c_str());
+    LOGI(fmt::format("Loaded route with {} waypoints from {}", route->size(), fmsFilename.string().c_str()));
 
     // Getting magVar from XPlane involves thread context-switch, so process all waypoints together
     std::vector<world::Location> wpts;

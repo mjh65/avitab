@@ -15,12 +15,13 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <chrono>
-#include <lvgl.h>
+
 #include "LVGLToolkit.h"
 #include "widgets/Keyboard.h"
 #include "platform/Platform.h"
-#include "Logger.h"
+#include <fmt/core.h>
+#include <chrono>
+#include <lvgl.h>
 
 namespace avitab {
 
@@ -31,24 +32,35 @@ lv_indev_drv_t inputDriver;
 std::vector<uint32_t> tmpBuffer;
 }
 
+static void LVGLlog(lv_log_level_t level, const char *file, uint32_t line, const char * msg) {
+    static logger::Logger * log = nullptr;
+    if (!line && !msg) {
+        auto lp = const_cast<char *>(file);
+        log = reinterpret_cast<logger::Logger *>(lp);
+    }
+    if (!log) return;
+    switch (level) {
+        case LV_LOG_LEVEL_WARN:
+            log->Log(file,line,logger::Logger::Severity::W,msg);
+            break;
+        case LV_LOG_LEVEL_ERROR:
+            log->Log(file,line,logger::Logger::Severity::E,msg);
+            break;
+        default:
+            log->Log(file,line,logger::Logger::Severity::D,msg);
+            break;
+    }
+}
+
 LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
     driver(drv)
 {
     static bool lvglIsInitialized = false;
     if (!lvglIsInitialized) {
         // LVGL does not support de-initialization so we can only do this once
+        LVGLlog(0, reinterpret_cast<char *>(LOG.get()), 0, nullptr);
         lv_log_register_print_cb([] (lv_log_level_t level, const char *file, uint32_t line, const char *msg) {
-            switch (level) {
-                case LV_LOG_LEVEL_WARN:
-                    logger::warn("GUI: %s:%d %s", file, line, msg);
-                    break;
-                case LV_LOG_LEVEL_ERROR:
-                    logger::error("GUI: %s:%d %s", file, line, msg);
-                    break;
-                default:
-                    logger::verbose("GUI: %s:%d %s", file, line, msg);
-                    break;
-            }
+            LVGLlog(level, file, line, msg);
         });
 
         lv_init();
@@ -65,11 +77,12 @@ LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
 }
 
 LVGLToolkit::~LVGLToolkit() {
-    logger::verbose("~LVGLToolkit");
+    LOGI("~LVGLToolkit");
     driver->setWantKeyInput(false);
     mainScreen.reset();
     inputDriver.user_data = nullptr;
     lvDriver.user_data = nullptr;
+    LVGLlog(0, nullptr, 0, nullptr);
 }
 
 void LVGLToolkit::doLVGLtasks() {

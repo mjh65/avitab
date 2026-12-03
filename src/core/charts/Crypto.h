@@ -17,10 +17,12 @@
  */
 #pragma once
 
+#include "Logger.h"
 #include <mbedtls/platform.h>
 #include <mbedtls/entropy.h>
 #include <mbedtls/ctr_drbg.h>
 #include <mbedtls/aes.h>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -42,7 +44,9 @@ public:
     std::string aesDecrypt(const std::string &in, const std::string &key);
     std::string getFileSha256(const std::filesystem::path &utf8Path) const;
     virtual ~Crypto();
+
 private:
+    std::unique_ptr<logger::Logger> LOG;
     mbedtls_aes_context aesCtx {};
     mbedtls_entropy_context entropySource {};
     mbedtls_ctr_drbg_context randomGenerator {};

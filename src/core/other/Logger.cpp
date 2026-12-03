@@ -15,17 +15,13 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <cstdarg>
-#include <cstdio>
-#include <iostream>
-#include <sstream>
-#include <cstring>
-#include <filesystem>
-#include <mutex>
 
 #include "Logger.h"
-#include "platform/Platform.h"
-#include "AviTabBuildSettings.h"
+
+
+
+
+#if 0
 
 static const char *srcname(const char *path) {
     const char *pc = path + strlen(path) - 1;
@@ -70,28 +66,28 @@ void logger::setStdOut(bool logToStdOut) {
     toStdOut = logToStdOut;
 }
 
-void logger::verbose(const std::string format, ...) {
+void LOGD(const std::string format, ...) {
     va_list args;
     va_start(args, format);
     log("v: " + format, args);
     va_end(args);
 }
 
-void logger::info(const std::string format, ...) {
+void LOGI(const std::string format, ...) {
     va_list args;
     va_start(args, format);
     log("i: " + format, args);
     va_end(args);
 }
 
-void logger::warn(const std::string format, ...) {
+void LOGW(const std::string format, ...) {
     va_list args;
     va_start(args, format);
     log("w: " + format, args);
     va_end(args);
 }
 
-void logger::error(const std::string format, ...) {
+void LOGE(const std::string format, ...) {
     va_list args;
     va_start(args, format);
     log("e: " + format, args);
@@ -106,7 +102,7 @@ void logger::log_info(bool enable, const char *file, const char *function, const
         va_list ap;
         va_start(ap, format);
         vsnprintf(message, sizeof(message), format, ap);
-        logger::info("%s::%s():%d %s", srcname(file), function, line, message);
+        LOGI(fmt::format("%s::%s():%d %s", srcname(file), function, line, message);
         va_end(ap);
     }
 }
@@ -117,7 +113,7 @@ void logger::log_verbose(bool enable, const char *file, const char *function, co
         va_list ap;
         va_start(ap, format);
         vsnprintf(message, sizeof(message), format, ap);
-        logger::verbose("%s::%s():%d %s", srcname(file), function, line,
+        LOGD(fmt::format("%s::%s():%d %s", srcname(file), function, line,
                         message);
         va_end(ap);
     }
@@ -128,7 +124,7 @@ void logger::log_warn(const char *file, const char *function, const int line, co
     va_list ap;
     va_start(ap, format);
     vsnprintf(message, sizeof(message), format, ap);
-    logger::warn("%s::%s():%d %s", srcname(file), function, line, message);
+    LOGW(fmt::format("%s::%s():%d %s", srcname(file), function, line, message);
     va_end(ap);
 }
 
@@ -137,7 +133,8 @@ void logger::log_error(const char *file, const char *function, const int line, c
     va_list ap;
     va_start(ap, format);
     vsnprintf(message, sizeof(message), format, ap);
-    logger::error("%s::%s():%d %s", srcname(file), function, line, message);
+    LOGE(fmt::format("%s::%s():%d %s", srcname(file), function, line, message);
     va_end(ap);
 }
 
+#endif

@@ -17,11 +17,12 @@
  */
 #pragma once
 
-#include <nlohmann/json_fwd.hpp>
 #include <memory>
 #include <string>
+#include <nlohmann/json_fwd.hpp>
 #include "image/Image.h"
 #include "charts/Chart.h"
+#include "Logger.h"
 
 namespace navigraph {
 
@@ -52,6 +53,7 @@ public: // used by NavigraphAPI
     void attachImages(std::shared_ptr<img::Image> day, std::shared_ptr<img::Image> night);
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     ChartGEOReference geoRef{};
     std::string fileDay, fileNight;
     std::string icao;

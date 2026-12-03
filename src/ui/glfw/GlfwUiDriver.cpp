@@ -27,7 +27,7 @@ GlfwUiDriver::GlfwUiDriver() {
 }
 
 void GlfwUiDriver::start(std::shared_ptr<avitab::Settings> s, std::shared_ptr<avitab::AviTabCore> core) {
-    logger::info("Initializing GLFW driver...");
+    LOGI(fmt::format("Initializing GLFW driver...");
     if (!glfwInit()) {
         throw std::runtime_error("Couldn't initialize GLFW");
     }
@@ -46,7 +46,7 @@ void GlfwUiDriver::disable() {
 void GlfwUiDriver::stop() {
     // called from main thread
     std::lock_guard<std::mutex> lock(driverMutex);
-    logger::verbose("Shutting down GLFW");
+    LOGD(fmt::format("Shutting down GLFW");
 
     if (window) {
         glfwDestroyWindow(window);
@@ -58,7 +58,7 @@ void GlfwUiDriver::createWindow(const std::string& title) {
     int winWidth = width();
     int winHeight = height();
 
-    logger::verbose("Creating GLFW window '%s', dimensions %dx%d", title.c_str(), winWidth, winHeight);
+    LOGD(fmt::format("Creating GLFW window '%s', dimensions %dx%d", title.c_str(), winWidth, winHeight);
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 2);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 0);
@@ -148,7 +148,7 @@ bool GlfwUiDriver::handleEvents(bool &disableReq) {
     disableRequested = false;
     
     if (glfwWindowShouldClose(window)) {
-        logger::verbose("GLFW window thinks it should close");
+        LOGD(fmt::format("GLFW window thinks it should close");
         glfwSetWindowShouldClose(window, false);
         return false;
     }

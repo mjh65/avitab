@@ -23,6 +23,7 @@
 #include <atomic>
 #include <mupdf/fitz.h>
 #include "Image.h"
+#include "Logger.h"
 
 namespace img {
 
@@ -42,6 +43,7 @@ public:
 
     ~Rasterizer();
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::vector<uint8_t> dataBuf;
     std::vector<fz_rect> pageRects;
     bool logLoadTimes = false;

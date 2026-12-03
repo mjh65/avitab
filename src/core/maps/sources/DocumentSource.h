@@ -25,6 +25,7 @@
 #include "image/Rasterizer.h"
 #include "charts/Crypto.h"
 #include "charts/ChartService.h"
+#include "Logger.h"
 
 namespace maps {
 
@@ -67,6 +68,7 @@ protected:
     Calibration calibration;
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     bool nightMode = false;
     int rotateAngle = 0;
 

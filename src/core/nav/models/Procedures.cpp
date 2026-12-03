@@ -82,12 +82,12 @@ NodeList SIDModel::getWaypoints(std::shared_ptr<Runway> departureRwy, std::strin
 
     std::string runwayID = departureRwy ? departureRwy->getIdent() : "";
     if ((runwayTransitions.size() + commonRoutes.size() + enrouteTransitions.size()) == 0) {
-        logger::warn("SID %s has no waypoints", getIdent().c_str());
+        LOGW(fmt::format("SID %s has no waypoints", getIdent().c_str());
         return NodeList();
     }
 
-    logger::info("SID %s:\n%s", getIdent().c_str(), toDebugString().c_str());
-    logger::info("Want from runway '%s' to fix '%s'", runwayID.c_str(), sidTransName.c_str());
+    LOGI(fmt::format("SID %s:\n%s", getIdent().c_str(), toDebugString().c_str());
+    LOGI(fmt::format("Want from runway '%s' to fix '%s'", runwayID.c_str(), sidTransName.c_str());
 
     /* We're going to run a 3 tier (runway, common, enroute) nested loop through
      * all permutations of a full SID route. So transform the structures into vector<vector>
@@ -137,7 +137,7 @@ NodeList SIDModel::getWaypoints(std::shared_ptr<Runway> departureRwy, std::strin
      */
     std::vector<NodeList> routePermutations;
     NodeList repeatedWaypoints;
-    logger::info("Possible routes are:");
+    LOGI(fmt::format("Possible routes are:");
     for (auto r: rr) {
         for (auto c: cc) {
             for (auto e: ee) {
@@ -173,20 +173,20 @@ NodeList SIDModel::getWaypoints(std::shared_ptr<Runway> departureRwy, std::strin
                 for (auto w: waypoints) {
                     ss << w->getIdent() << " ";
                 }
-                logger::info(" %s", ss.str().c_str());
+                LOGI(fmt::format(" %s", ss.str().c_str());
             }
         }
     }
 
     switch(routePermutations.size()) {
-    case 0:  logger::warn("No waypoints found");
+    case 0:  LOGW(fmt::format("No waypoints found");
              return NodeList();
     case 1:  return routePermutations.front();
     default: std::stringstream ss;
              for (auto w: repeatedWaypoints) {
                  ss << w->getIdent() << " ";
              }
-             logger::info("Using common waypoints: %s", ss.str().c_str());
+             LOGI(fmt::format("Using common waypoints: %s", ss.str().c_str());
              return repeatedWaypoints;
     }
 }
@@ -258,12 +258,12 @@ NodeList STARModel::getWaypoints(std::shared_ptr<Runway> arrivalRwy, std::string
     std::string runwayID = arrivalRwy ? arrivalRwy->getIdent() : "";
 
     if ((runwayTransitions.size() + commonRoutes.size() + enrouteTransitions.size()) == 0) {
-        logger::warn("STAR %s has no waypoints", getIdent().c_str());
+        LOGW(fmt::format("STAR %s has no waypoints", getIdent().c_str());
         return NodeList();
     }
 
-    logger::info("STAR %s:\n%s", getIdent().c_str(), toDebugString().c_str());
-    logger::info("Want from fix '%s' to runway '%s'", starTransName.c_str(), runwayID.c_str());
+    LOGI(fmt::format("STAR %s:\n%s", getIdent().c_str(), toDebugString().c_str());
+    LOGI(fmt::format("Want from fix '%s' to runway '%s'", starTransName.c_str(), runwayID.c_str());
 
     /* We're going to run a 3 tier (enroute, common, runway) nested loop through
      * all permutations of a full STAR route. So transform the structures into vector<vector>
@@ -314,7 +314,7 @@ NodeList STARModel::getWaypoints(std::shared_ptr<Runway> arrivalRwy, std::string
      */
     std::vector<NodeList> routePermutations;
     NodeList repeatedWaypoints;
-    logger::info("Possible routes are:");
+    LOGI(fmt::format("Possible routes are:");
     for (auto c: cc) {
         for (auto e: ee) {
             for (auto r: rr) {
@@ -349,20 +349,20 @@ NodeList STARModel::getWaypoints(std::shared_ptr<Runway> arrivalRwy, std::string
                 for (auto w: waypoints) {
                     ss << w->getIdent() << " ";
                 }
-                logger::info(" %s", ss.str().c_str());
+                LOGI(fmt::format(" %s", ss.str().c_str());
             }
         }
     }
 
     switch(routePermutations.size()) {
-    case 0:  logger::warn("No waypoints found");
+    case 0:  LOGW(fmt::format("No waypoints found");
              return NodeList();
     case 1:  return routePermutations.front();
     default: std::stringstream ss;
              for (auto w: repeatedWaypoints) {
                  ss << w->getIdent() << " ";
              }
-             logger::info("Using common waypoints: %s", ss.str().c_str());
+             LOGI(fmt::format("Using common waypoints: %s", ss.str().c_str());
              return repeatedWaypoints;
     }
 
@@ -438,11 +438,11 @@ void STARModel::iterate(std::function<void(std::shared_ptr<Runway>, std::shared_
 NodeList ApproachModel::getWaypoints(std::shared_ptr<Runway> arrivalRwy, std::string appTransName) const
 {
     if ((transitions.size() + approach.size()) == 0) {
-        logger::warn("Approach %s has no waypoints", getIdent().c_str());
+        LOGW(fmt::format("Approach %s has no waypoints", getIdent().c_str());
         return NodeList();
     }
 
-    logger::info("Approach %s from fix '%s'\n%s",
+    LOGI(fmt::format("Approach %s from fix '%s'\n%s",
         getIdent().c_str(), appTransName.c_str(), toDebugString().c_str());
 
     NodeList waypoints;
@@ -453,7 +453,7 @@ NodeList ApproachModel::getWaypoints(std::shared_ptr<Runway> arrivalRwy, std::st
         try {
             waypoints = transitions.at(appTransName);
         } catch (std::out_of_range &e) {
-            logger::warn("Couldn't find '%s' in approach transitions", appTransName.c_str());
+            LOGW(fmt::format("Couldn't find '%s' in approach transitions", appTransName.c_str());
         }
         waypoints.insert(waypoints.end(), approach.begin(), approach.end());
 
@@ -472,7 +472,7 @@ NodeList ApproachModel::getWaypoints(std::shared_ptr<Runway> arrivalRwy, std::st
     for (auto w: waypoints) {
         ss << w->getIdent() << " ";
     }
-    logger::info("Approach waypoints: %s", ss.str().c_str());
+    LOGI(fmt::format("Approach waypoints: %s", ss.str().c_str());
 
     return waypoints;
 }

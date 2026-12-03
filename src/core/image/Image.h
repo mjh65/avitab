@@ -23,6 +23,7 @@
 #include <filesystem>
 #include <string>
 #include <map>
+#include "Logger.h"
 
 namespace img {
 
@@ -103,6 +104,7 @@ public:
 
     virtual ~Image() = default;
 private:
+    std::unique_ptr<logger::Logger> LOG;
     int width = 0;
     int height = 0;
     uint32_t drawLineAAColor = 0;

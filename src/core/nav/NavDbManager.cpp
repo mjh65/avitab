@@ -39,7 +39,7 @@ void NavDbManager::loadUserFixes(const std::filesystem::path filename)
 {
     if (filename.empty()) return;
     if (!std::filesystem::exists(filename)) {
-        logger::warn("No such user fixes file: %s", filename.string().c_str());
+        LOGW(fmt::format("No such user fixes file: %s", filename.string().c_str());
         return;
     }
     try {
@@ -47,7 +47,7 @@ void NavDbManager::loadUserFixes(const std::filesystem::path filename)
         userFixes = loader.load(filename);
         copyUserFixes();
     } catch (...) {
-        logger::error("Failed to load user fixes: %s", filename.string().c_str());
+        LOGE(fmt::format("Failed to load user fixes: %s", filename.string().c_str());
     }
 }
 
@@ -154,7 +154,7 @@ std::shared_ptr<LoadableNavDb> NavDbManager::buildXplaneDatabase(const std::list
         xpnl->load();
         return xpnl->getDatabase();
     } catch (std::exception& e) {
-        logger::error("Failed to load X-Plane NAV data: %s", e.what());
+        LOGE(fmt::format("Failed to load X-Plane NAV data: %s", e.what());
     }
     return nullptr;
 }

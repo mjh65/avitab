@@ -15,12 +15,13 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <fstream>
-#include <sstream>
+
 #include "TileCache.h"
 #include "platform/Platform.h"
 #include "platform/CrashHandler.h"
-#include "Logger.h"
+#include <fmt/core.h>
+#include <fstream>
+#include <sstream>
 
 namespace img {
 
@@ -116,7 +117,7 @@ bool TileCache::hasWork() {
 void TileCache::loadLoop() {
     crash::ThreadCookie crashCookie;
 
-    logger::verbose("TileCache spawned thread %d", std::this_thread::get_id());
+    LOGD(fmt::format("TileCache spawned thread {}", platform::getThreadID()));
     while (keepAlive) {
         TileCoords coords;
         bool coordsValid = false;
@@ -152,7 +153,7 @@ void TileCache::loadLoop() {
 
         flushCache();
     }
-    logger::verbose("TileCache ending thread %d", std::this_thread::get_id());
+    LOGD(fmt::format("TileCache ending thread {}", platform::getThreadID()));
 }
 
 void TileCache::loadAndCacheTile(int page, int x, int y, int zoom) {
@@ -165,7 +166,7 @@ void TileCache::loadAndCacheTile(int page, int x, int y, int zoom) {
         return;
     } catch (const std::exception &e) {
         // some error
-        logger::verbose("Marking tile %d/%d/%d as error: %s", zoom, x, y, e.what());
+        LOGD(fmt::format("Marking tile {}/{}/{} as error: {}", zoom, x, y, e.what()));
         errorSet.insert(TileCoords(page, x, y, zoom));
         return;
     }

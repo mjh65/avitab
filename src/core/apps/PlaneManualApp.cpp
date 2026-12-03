@@ -16,6 +16,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "PlaneManualApp.h"
+#include <fmt/core.h>
 #include <utility>
 #include <array>
 
@@ -35,7 +36,7 @@ void PlaneManualApp::onPlaneLoad() {
     for (auto sd = subdirs.begin(); sd != subdirs.end(); ++sd) {
         if (std::filesystem::exists(aircraftPath / *sd)) {
             manualsPath = aircraftPath / *sd;
-            logger::info("Aircraft manuals path is %s", manualsPath.string().c_str());
+            LOGI(fmt::format("Aircraft manuals path is {}", manualsPath.string().c_str()));
         }
     }
 

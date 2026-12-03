@@ -128,5 +128,5 @@ unsigned int MockSimDriver::getLocalTimeSeconds() {
 }
 
 MockSimDriver::~MockSimDriver() {
-    logger::verbose("~MockSimDriver");
+    LOGD(fmt::format("~MockSimDriver");
 }

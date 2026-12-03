@@ -62,8 +62,6 @@ private:
     double by{};
     double cy{};
     double angle{};
-
-    bool dbg = false;
 };
 
 } /* namespace maps */

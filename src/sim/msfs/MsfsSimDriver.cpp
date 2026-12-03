@@ -83,7 +83,7 @@ void MsfsAddonSimDriver::tryConnectToMsfsSim()
 {
     if (SUCCEEDED(SimConnect_Open(&hSimConnect, "Avitab", NULL, 0, 0, 0)))
     {
-        LOG_INFO(1, "Connected to MS Flight Simulator!");
+        LOGI(fmt::format("Connected to MS Flight Simulator!");
 
         // Request an event when the simulation starts or stops
         SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STATE, "Sim");
@@ -101,7 +101,7 @@ void MsfsAddonSimDriver::tryConnectToMsfsSim()
         (void)SimConnect_RequestDataOnSimObject(hSimConnect,USER_AIRCRAFT_LOCATION, LOCATION_DEFINITION, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SECOND);
 
     } else {
-        LOG_INFO(1, "Did not connect to MS Flight Simulator, hSimConnect = %p", hSimConnect);
+        LOGI(fmt::format("Did not connect to MS Flight Simulator, hSimConnect = %p", hSimConnect);
         hSimConnect = NULL;
     }
 }
@@ -135,7 +135,7 @@ void CALLBACK MsfsAddonSimDriver::handleMsfsDispatch(SIMCONNECT_RECV* pData, DWO
     switch (pData->dwID) {
 
     case SIMCONNECT_RECV_ID_QUIT: // user has quit MSFS, so our sim connection has gone
-        LOG_INFO(1, "Disconnected from MS Flight Simulator!");
+        LOGI(fmt::format("Disconnected from MS Flight Simulator!");
         (void)SimConnect_Close(hSimConnect);
         hSimConnect = NULL;
         resetLocations();

@@ -28,7 +28,7 @@ namespace sqlnav {
 
 SqlLoadManager::SqlLoadManager(std::filesystem::path dbdir)
 {
-    logger::info("Looking for SQL database file in  %s", dbdir.string().c_str());
+    LOGI(fmt::format("Looking for SQL database file in  %s", dbdir.string().c_str());
     auto dbfile = dbdir / "avitab_navdb.sqlite";
 
     database = std::make_shared<SqlDatabase>(dbfile, true);
@@ -156,7 +156,7 @@ void SqlLoadManager::checkMetadata(std::function<bool(std::string simCode)> chec
 
     // process the results
     if (qry->step()) {
-        logger::error("NAV world SQL database exists but has no metdata. It may be corrupt.");
+        LOGE(fmt::format("NAV world SQL database exists but has no metdata. It may be corrupt.");
         throw std::runtime_error("NAV world SQL database has no metadata");
     }
 
@@ -165,13 +165,13 @@ void SqlLoadManager::checkMetadata(std::function<bool(std::string simCode)> chec
     auto source = qry->getString(2);
 
     if (version != NAV_DB_VERSION) {
-        logger::error("NAV world SQL database is version %d, but Avitab requires version %d.", version, NAV_DB_VERSION);
+        LOGE(fmt::format("NAV world SQL database is version %d, but Avitab requires version %d.", version, NAV_DB_VERSION);
         throw std::runtime_error("NAV world SQL database is unsupported version");
     }
 
-    logger::info("NAV data from SQL db version %d for %s compiled from %s", version, simulator.c_str(), source.c_str());
+    LOGI(fmt::format("NAV data from SQL db version %d for %s compiled from %s", version, simulator.c_str(), source.c_str());
     if (!checkDbSimulator(simulator)) {
-        logger::warn("Note that %s was not expected by the simulator, so NAV data may not be correct.", simulator.c_str());
+        LOGW(fmt::format("Note that %s was not expected by the simulator, so NAV data may not be correct.", simulator.c_str());
     }
 }
 

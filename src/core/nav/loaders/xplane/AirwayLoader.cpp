@@ -36,7 +36,7 @@ void AirwayLoader::load(const std::filesystem::path &file) {
         try {
             onAirwayLoaded(data);
         } catch (const std::exception &e) {
-            logger::warn("Can't parse airway %s: %s", data.name.c_str(), e.what());
+            LOGW(fmt::format("Can't parse airway %s: %s", data.name.c_str(), e.what());
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");

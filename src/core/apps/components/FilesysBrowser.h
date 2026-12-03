@@ -21,6 +21,7 @@
 #include <string>
 #include <regex>
 #include "platform/Platform.h"
+#include "Logger.h"
 
 namespace avitab {
 
@@ -41,6 +42,8 @@ private:
     void filterEntries();
     void sortEntries();
 
+private:
+    std::unique_ptr<logger::Logger> LOG;
     const std::filesystem::path start;
     std::filesystem::path cwd;
     std::regex filterRegex;

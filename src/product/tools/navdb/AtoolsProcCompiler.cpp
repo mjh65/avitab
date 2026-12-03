@@ -112,7 +112,7 @@ void AtoolsDbProcedureCompiler::generate()
     const Procedure &p = *(procedure.get());
 
     if (p.vias.empty()) {
-        logger::warn("%s: procedure %s has no usable waypoints - dropped from database", apt_ident.c_str(), p.ident.c_str());
+        LOGW(fmt::format("%s: procedure %s has no usable waypoints - dropped from database", apt_ident.c_str(), p.ident.c_str());
         return;
     }
 
@@ -120,7 +120,7 @@ void AtoolsDbProcedureCompiler::generate()
         auto departure_runways = matchingRunways(p.runway.length() ? p.runway : p.name);
         if (departure_runways.size() == 0) {
             debug_runways();
-            logger::warn("%s: no departure runways found for SID %s [%s]", apt_ident.c_str(), p.ident.c_str(), p.name.c_str());
+            LOGW(fmt::format("%s: no departure runways found for SID %s [%s]", apt_ident.c_str(), p.ident.c_str(), p.name.c_str());
         } else {
             for (auto dr: departure_runways) {
                 auto pid = generateSid(p.ident, dr, p.vias);
@@ -133,7 +133,7 @@ void AtoolsDbProcedureCompiler::generate()
         auto arrival_runways = matchingRunways(p.runway.length() ? p.runway : p.name);
         if (arrival_runways.size() == 0) {
             debug_runways();
-            logger::warn("%s: no arrival runways found for STAR %s [%s]", apt_ident.c_str(), p.ident.c_str(), p.name.c_str());
+            LOGW(fmt::format("%s: no arrival runways found for STAR %s [%s]", apt_ident.c_str(), p.ident.c_str(), p.name.c_str());
         } else {
             for (auto ar: arrival_runways) {
                 auto pid = generateStar(p.ident, ar, p.vias);
@@ -146,7 +146,7 @@ void AtoolsDbProcedureCompiler::generate()
         auto landing_runways = matchingRunways(p.runway.length() ? p.runway : p.name);
         if (landing_runways.size() == 0) {
             debug_runways();
-            logger::warn("%s: no landing runways found for approach %s [%s]", apt_ident.c_str(), p.ident.c_str(), p.name.c_str());
+            LOGW(fmt::format("%s: no landing runways found for approach %s [%s]", apt_ident.c_str(), p.ident.c_str(), p.name.c_str());
         } else {
             for (auto lr: landing_runways) {
                 auto pid = generateApproach(p.ident, lr, p.vias);
@@ -313,7 +313,7 @@ void AtoolsDbProcedureCompiler::debug_runways()
         for (auto r: *runways) {
             sstr << r.second.name << ", ";
         }
-        logger::info(sstr.str().c_str());
+        LOGI(sstr.str().c_str());
     }
 }
 

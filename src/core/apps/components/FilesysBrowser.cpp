@@ -16,7 +16,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "FilesysBrowser.h"
-#include "Logger.h"
+#include <fmt/core.h>
 
 namespace avitab {
 
@@ -24,7 +24,7 @@ FilesystemBrowser::FilesystemBrowser(const std::filesystem::path & s) :
     start(s)
 {
     if (!std::filesystem::exists(start)) {
-        logger::error("File browser started in non-existent directory %s", start.string().c_str());
+        LOGE(fmt::format("File browser started in non-existent directory {}", start.string().c_str()));
     }
     goTo(start);
 }
@@ -79,7 +79,7 @@ std::vector<platform::DirEntry> FilesystemBrowser::entries(bool applyFilter, boo
             sortEntries();
         }
     } catch (const std::exception &e) {
-        logger::error("Couldn't read directory %s: %s", cwd.string().c_str(), e.what());
+        LOGE(fmt::format("Couldn't read directory {}: {}", cwd.string().c_str(), e.what()));
     }
 
     return items;

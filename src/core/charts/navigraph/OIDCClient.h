@@ -26,6 +26,7 @@
 #include "charts/Crypto.h"
 #include "charts/RESTClient.h"
 #include "AuthServer.h"
+#include "Logger.h"
 
 namespace navigraph {
 
@@ -58,6 +59,7 @@ public:
     virtual ~OIDCClient();
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::filesystem::path cacheDir;
     std::filesystem::path tokenFile;
     std::string accountName;

@@ -16,13 +16,13 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <algorithm>
-#include <string>
-#include <stdexcept>
+#include "LocalFileChart.h"
 #include "platform/Platform.h"
 #include "maps/sources/LocalFileSource.h"
 #include "maps/sources/ImageSource.h"
-#include "LocalFileChart.h"
+#include <algorithm>
+#include <string>
+#include <stdexcept>
 
 namespace localfile {
 

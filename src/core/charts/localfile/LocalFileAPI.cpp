@@ -16,14 +16,14 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include "LocalFileAPI.h"
+#include "charts/Crypto.h"
+#include "platform/Platform.h"
+#include <fmt/core.h>
 #include <cstring>
 #include <stdexcept>
 #include <algorithm>
 #include <regex>
-#include "LocalFileAPI.h"
-#include "charts/Crypto.h"
-#include "platform/Platform.h"
-#include "Logger.h"
 
 namespace localfile {
 
@@ -61,7 +61,7 @@ std::vector<std::shared_ptr<apis::Chart>> LocalFileAPI::getChartsFor(const std::
             charts.push_back(chart);
         }
     } catch (const std::exception &e) {
-        logger::verbose("Couldn't get local charts for %s: %s", icao.c_str(), e.what());
+        LOGD(fmt::format("Couldn't get local charts for {}: {}", icao.c_str(), e.what()));
     }
 
     return charts;

@@ -102,7 +102,7 @@ void FMSParser::parseIntroBlocks() {
     } else {
         const auto type = introTypes.find(prefix);
         if (type == introTypes.end()) {
-            logger::warn("Unknown FMS entry type %s @ line %d", prefix.c_str(), lineNum);
+            LOGW(fmt::format("Unknown FMS entry type %s @ line %d", prefix.c_str(), lineNum);
         } else {
             node.type = type->second;
             node.id = parser.parseWord();
@@ -120,7 +120,7 @@ FlightPlanNodeData::Type FMSParser::parseWaypointType(int num) {
     case 11:  return FlightPlanNodeData::Type::FIX;
     case 28:  return FlightPlanNodeData::Type::UNNAMED;
     default:
-        logger::warn("Unknown flight plan node type: %d @ line %d", num, lineNum);
+        LOGW(fmt::format("Unknown flight plan node type: %d @ line %d", num, lineNum);
         return FlightPlanNodeData::Type::ERR;
     }
 }

@@ -36,7 +36,7 @@ SqlDatabase::SqlDatabase(const std::filesystem::path &dbFilePath, bool readonly,
     }
     if (readonly && create) {
         const char *err = "Nonsensical parameters, cannot create a read-only database";
-        logger::error(err);
+        LOGE(err);
         throw std::runtime_error(err);
     }
     if (create) {
@@ -47,9 +47,9 @@ SqlDatabase::SqlDatabase(const std::filesystem::path &dbFilePath, bool readonly,
     int flags = readonly ? SQLITE_OPEN_READONLY : (SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE);
     int r = sqlite3_open_v2(dbFilePath.string().c_str(), &dbHandle, flags, 0);
     if (r == SQLITE_OK) {
-        logger::info("Opened SQL database file %s for %s", dbFilePath.string().c_str(), readonly ? "reading" : "read/write");
+        LOGI(fmt::format("Opened SQL database file %s for %s", dbFilePath.string().c_str(), readonly ? "reading" : "read/write");
     } else {
-        logger::info("Failed (%d) to open SQL database file %s", r, dbFilePath.string().c_str());
+        LOGI(fmt::format("Failed (%d) to open SQL database file %s", r, dbFilePath.string().c_str());
         throw std::runtime_error("NAV world SQL database not found");
     }
     if (readonly) {
@@ -58,7 +58,7 @@ SqlDatabase::SqlDatabase(const std::filesystem::path &dbFilePath, bool readonly,
         int e = runscript("PRAGMA journal_mode = OFF;", errMsg);
         if (!e) e = runscript("PRAGMA synchronous = OFF;", errMsg);
         if (e != 0) {
-            logger::warn("Error code %d when configuring Avitab database: %s", e, errMsg.c_str());
+            LOGW(fmt::format("Error code %d when configuring Avitab database: %s", e, errMsg.c_str());
         }
     } else if (create) {
         // set up the tables ready for populating the NAV data
@@ -70,7 +70,7 @@ SqlDatabase::~SqlDatabase()
 {
     if (dbHandle) {
         int r = sqlite3_close(dbHandle);
-        logger::info("Closed SQL database file, result %d", r);
+        LOGI(fmt::format("Closed SQL database file, result %d", r);
         dbHandle = 0;
     }
 }
@@ -102,7 +102,7 @@ void SqlDatabase::createTables()
         std::string errMsg;
         int e = runscript(s, errMsg);
         if (e != 0) {
-            logger::error("Error code %d when creating Avitab NAVdb tables: %s", e, errMsg.c_str());
+            LOGE(fmt::format("Error code %d when creating Avitab NAVdb tables: %s", e, errMsg.c_str());
             throw std::runtime_error("Avitab database create error");
         }
     }

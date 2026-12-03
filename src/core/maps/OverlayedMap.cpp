@@ -26,12 +26,10 @@
 #include "OverlayedWaypoint.h"
 #include "OverlayedUserFix.h"
 #include "AircraftIcons.h"
-#include "Logger.h"
+#include <fmt/core.h>
 #include <algorithm>
 #include <cmath>
 #include <cassert>
-
-constexpr static bool DBG_OVERLAYS = false;
 
 namespace maps {
 
@@ -386,9 +384,9 @@ void OverlayedMap::drawNavWorldOverlays() {
     // Find out what is the likely maximum density of the area being shown, and use this value
     // to configure filters for the node search and graphic/text drawing styles.
     maxNodeDensity = navWorld->maxDensity(searchMin, searchMax);
-    LOG_INFO(DBG_OVERLAYS,"Estimating %d nodes in (%0.2f,%0.2f) -> (%0.2f,%0.2f)",
+    LOGI(fmt::format("Estimating %d nodes in ({0.2},{0.2}) -> ({0.2},{0.2})",
                     maxNodeDensity, searchMin.lonDegrees(), searchMin.latDegrees(),
-                    searchMax.lonDegrees(), searchMax.latDegrees());
+                    searchMax.lonDegrees(), searchMax.latDegrees()));
     if (maxNodeDensity > MAX_VISIT_OBJECTS_IN_FRAME) {
         return;
     }
@@ -499,8 +497,8 @@ void OverlayedMap::drawNavWorldOverlays() {
         highlights[i].highlight();
     }
 
-    LOG_INFO(DBG_OVERLAYS, "zoom = %2d, nm/pix = %0.3f, mapWidth = %0.1f nm, maxNodes = %d, actual = %d (%d/%d from cache)",
-        stitcher->getZoomLevel(), mapScaleNMperPixel, mapWidthNM, maxNodeDensity, nodes->size(), reusedOverlays, overlayNodeCache->size());
+    LOGI(fmt::format("zoom = {2}, nm/pix = {0.3}, mapWidth = {0.1} nm, maxNodes = {}, actual = {} ({}/{} from cache)",
+        stitcher->getZoomLevel(), mapScaleNMperPixel, mapWidthNM, maxNodeDensity, nodes->size(), reusedOverlays, overlayNodeCache->size()));
 
     // Keep this frame's overlays for next time. The previous cache will be disposed of and
     // and the overlay shared pointers released, which will result in the overlay being destroyed
@@ -529,9 +527,9 @@ void OverlayedMap::drawScale() {
     } else if ((rangeToShow * 2) < maxRange) {
         rangeToShow *= 2;
     }
-    LOG_INFO(DBG_OVERLAYS, "zoom = %d, %f%s/pixel, maxRange = %f%s, step = %f%s, show = %f%s",
+    LOGI(fmt::format("zoom = {}, {}{}/pixel, maxRange = {}{}, step = {}{}, show = {}{}",
         stitcher->getZoomLevel(),  perPixel, units.c_str(),  maxRange, units.c_str(),
-        step, units.c_str(),  rangeToShow, units.c_str());
+        step, units.c_str(),  rangeToShow, units.c_str()));
     int x = 5;
     int y = 195;
     if (overlaysOnScreen()) {
@@ -703,7 +701,7 @@ void OverlayedMap::fetchMagneticVariations(const NavNodeToOverlayMap &nodes) {
         // e.g. the sim driver is stopped, leave the values unknown and retry on the next redraw
         static bool logged = false;
         if (!logged) {
-            LOG_ERROR("Couldn't get magnetic variations: %s", e.what());
+            LOGE(fmt::format("Couldn't get magnetic variations: {}", e.what()));
             logged = true;
         }
     }

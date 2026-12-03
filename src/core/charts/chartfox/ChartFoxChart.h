@@ -17,9 +17,10 @@
  */
 #pragma once
 
-#include <nlohmann/json_fwd.hpp>
 #include <memory>
 #include <string>
+#include <nlohmann/json_fwd.hpp>
+#include "Logger.h"
 #include "image/Image.h"
 #include "charts/Chart.h"
 
@@ -49,6 +50,7 @@ public:
     const std::vector<uint8_t> getChartData() const;
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::string icao;
     std::string id;
     std::string name;

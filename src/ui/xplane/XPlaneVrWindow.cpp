@@ -27,11 +27,11 @@ XPlaneVrWindow::XPlaneVrWindow(XPlaneUiSharedData &data)
 :   XPlaneBaseWindow(data),
     winCheckTimer(0)
 {
-    logger::info("XPlaneVrWindow::XPlaneVrWindow()");
+    LOGI(fmt::format("XPlaneVrWindow::XPlaneVrWindow()");
 }
 
 void XPlaneVrWindow::create() {
-    logger::warn("TESTING XPlaneVrWindow::create()");
+    LOGW(fmt::format("TESTING XPlaneVrWindow::create()");
     assert(!winHandle);
     if (winHandle) return;
 

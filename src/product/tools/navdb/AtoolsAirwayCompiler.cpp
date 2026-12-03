@@ -66,7 +66,7 @@ void AtoolsDbAirwayCompiler::addLeg(int f1, int f2, const std::string &direction
             // continue the fixes list with this leg's destination fix
             forwardFixes.push_back(f2);
         } else {
-            logger::info("Airway %s (forward) leg (%d-%d) does not start at previous leg end (%d)", name.c_str(), f1, f2, forwardFixes.back());
+            LOGI(fmt::format("Airway %s (forward) leg (%d-%d) does not start at previous leg end (%d)", name.c_str(), f1, f2, forwardFixes.back());
         }
     }
     if (direction != "F") {
@@ -83,7 +83,7 @@ void AtoolsDbAirwayCompiler::addLeg(int f1, int f2, const std::string &direction
             // insert this leg's destination fix at the front of the list
             reverseFixes.insert(reverseFixes.begin(), f2);
         } else {
-            logger::info("Airway %s (reverse) leg (%d-%d) does not start at previous leg end (%d)", name.c_str(), f2, f1, forwardFixes.front());
+            LOGI(fmt::format("Airway %s (reverse) leg (%d-%d) does not start at previous leg end (%d)", name.c_str(), f2, f1, forwardFixes.front());
         }
     }
 

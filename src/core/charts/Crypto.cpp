@@ -15,19 +15,21 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "Crypto.h"
+#include "platform/Platform.h"
+#include "Logger.h"
+#include <fmt/core.h>
 #include <curl/curl.h>
-#include <algorithm>
 #include <mbedtls/base64.h>
 #include <mbedtls/md.h>
 #include <mbedtls/rsa.h>
+#include <algorithm>
 #include <stdexcept>
 #include <iomanip>
 #include <fstream>
 #include <memory>
 #include <sstream>
-#include "Logger.h"
-#include "platform/Platform.h"
-#include "Crypto.h"
 
 namespace apis {
 
@@ -209,7 +211,7 @@ std::string Crypto::aesDecrypt(const std::string& in, const std::string& key) {
 std::string Crypto::getFileSha256(const std::filesystem::path &utf8Path) const {
     std::ifstream ifs (utf8Path, std::ios::in|std::ios::binary|std::ios::ate);
     if (!ifs.is_open()) {
-        LOG_ERROR("Unable to open file '%s'", utf8Path.string().c_str());
+        LOGE(fmt::format("Unable to open file '{}'", utf8Path.string().c_str()));
         return "No file !";
     }
 

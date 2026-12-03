@@ -17,7 +17,6 @@
  */
 #pragma once
 
-#include <cstdint>
 #include <string>
 #include <map>
 #include <memory>
@@ -29,6 +28,7 @@
 #include <tuple>
 #include <chrono>
 #include "TileSource.h"
+#include "Logger.h"
 
 namespace img {
 
@@ -46,6 +46,7 @@ private:
     using TileCoords = std::tuple<int, int, int, int>;
     using MemCacheEntry = std::tuple<std::shared_ptr<Image>, TimeStamp>;
 
+    std::unique_ptr<logger::Logger> LOG;
     std::shared_ptr<TileSource> tileSource;
     std::filesystem::path cacheDir;
     std::unique_ptr<std::thread> loaderThread;

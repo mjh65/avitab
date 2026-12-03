@@ -23,6 +23,10 @@
 #include <list>
 #include <vector>
 
+namespace logger {
+class Logger;
+}
+
 namespace avitab {
 
 class Settings {
@@ -42,9 +46,6 @@ public:
     void saveAll();
 
 private:
-    std::vector<std::pair<std::string, ListenerFunc>> listeners;
-
-private:
     void init();
     void upgrade1to2();
     void upgrade2to3();
@@ -54,8 +55,10 @@ private:
     void save();
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     const std::filesystem::path filePath;
     std::shared_ptr<nlohmann::json> database;
+    std::vector<std::pair<std::string, ListenerFunc>> listeners;
 };
 
 

@@ -17,7 +17,7 @@
  */
 
 #include "UiDriver.h"
-#include "Logger.h"
+#include <fmt/core.h>
 #include <cstring>
 
 namespace avitab {
@@ -69,7 +69,7 @@ uint32_t* UiDriverBase::data() {
 
 void UiDriverBase::setWantKeyInput(bool wantKeys) {
     if (enableKeyInput != wantKeys) {
-        logger::verbose("Want key input: %d", wantKeys);
+        LOGD(fmt::format("Want key input: {}", wantKeys));
     }
     enableKeyInput = wantKeys;
 }
@@ -98,7 +98,7 @@ uint32_t UiDriverBase::popKeyPress() {
 }
 
 UiDriverBase::~UiDriverBase() {
-    logger::verbose("Destroying GUI driver");
+    LOGS("Destroying UI driver");
 }
 
 }

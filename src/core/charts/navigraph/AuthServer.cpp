@@ -15,11 +15,18 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+
+#include "AuthServer.h"
+#include "Logger.h"
+#include "platform/CrashHandler.h"
+#include <fmt/core.h>
 #include <vector>
 #include <stdexcept>
+
 #ifndef _POSIX_SOURCE
 #define _POSIX_SOURCE
 #endif
+
 #ifndef _MSC_VER
 #include <unistd.h>
 #endif
@@ -27,10 +34,6 @@
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #endif
-#include "AuthServer.h"
-#include "Logger.h"
-#include "platform/CrashHandler.h"
-
 #if defined(AVITAB_WINDOWS)
 #include <winsock2.h>
 #include <windows.h>
@@ -55,7 +58,7 @@ int AuthServer::start() {
         serverThread.reset();
     }
 
-    logger::verbose("Starting auth server");
+    LOGD(fmt::format("Starting auth server"));
     srvSock = socket(AF_INET, SOCK_STREAM, 0);
     if (srvSock < 0) {
         throw std::runtime_error("Couldn't create server socket");
@@ -113,7 +116,7 @@ void AuthServer::loop() {
         }
 
         if (FD_ISSET(srvSock, &readSet)) {
-            logger::verbose("Accepting auth client");
+            LOGD(fmt::format("Accepting auth client"));
             int clientSock = accept(srvSock, (sockaddr *) &clientAddr, &clientLen);
             handleClient(clientSock);
 #ifdef _MSC_VER
@@ -125,7 +128,7 @@ void AuthServer::loop() {
         }
     }
     close(srvSock);
-    logger::verbose("Shutdown auth server");
+    LOGD(fmt::format("Shutdown auth server"));
 }
 
 void AuthServer::handleClient(int client) {

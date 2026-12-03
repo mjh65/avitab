@@ -17,13 +17,16 @@
  */
 #pragma once
 
+#include "Logger.h"
+#include <curl/curl.h>
 #include <vector>
 #include <cstdint>
 #include <string>
 #include <map>
 #include <stdexcept>
-#include <curl/curl.h>
+#ifdef MessageBox
 #undef MessageBox
+#endif
 
 namespace apis {
 
@@ -43,7 +46,6 @@ private:
 
 class RESTClient {
 public:
-    void setVerbose(bool verbose);
     void setReferrer(const std::string &ref);
     void setBasicAuth(const std::string &basic);
     void setBearer(const std::string &token);
@@ -57,7 +59,7 @@ public:
     std::map<std::string, std::string> getCookies() const;
 
 private:
-    bool verbose = true;
+    std::unique_ptr<logger::Logger> LOG;
     std::vector<uint8_t> downloadBuf;
     std::string contentType;
     std::map<std::string, std::string> cookieJar;

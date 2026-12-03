@@ -32,14 +32,14 @@ FMSLoader::FMSLoader(navdb::NavDatabase *navdb):
 }
 
 std::shared_ptr<navdb::Route> FMSLoader::load(const std::filesystem::path &fmsFilename) {
-    logger::info("Loading %s", fmsFilename.string().c_str());
+    LOGI(fmt::format("Loading %s", fmsFilename.string().c_str());
     FMSParser parser(fmsFilename);
     waypoints.clear();
     parser.setAcceptor([this] (const FlightPlanNodeData &data) {
         try {
             onFMSLoaded(data);
         } catch (const std::exception &e) {
-            logger::warn("Can't parse FMS %d %s: %s", data.lineNum, data.line.c_str(), e.what());
+            LOGW(fmt::format("Can't parse FMS %d %s: %s", data.lineNum, data.line.c_str(), e.what());
         }
     });
     parser.loadFMS();
@@ -50,7 +50,7 @@ std::shared_ptr<navdb::Route> FMSLoader::load(const std::filesystem::path &fmsFi
     for (auto w: waypoints) {
         ss << w.node->getIdent() << " ";
     }
-    logger::info("Using waypoints: %s", ss.str().c_str());
+    LOGI(fmt::format("Using waypoints: %s", ss.str().c_str());
 
     // convert the waypoints to a Route object.
     std::vector<navdb::Route::Leg> legs;
@@ -97,7 +97,7 @@ void FMSLoader::onFMSLoaded(const FlightPlanNodeData &node) {
             break;
 
         default:
-            logger::warn("Unknown FlightPlanNodeData type %d", int(node.type));
+            LOGW(fmt::format("Unknown FlightPlanNodeData type %d", int(node.type));
             break;
     }
 }
@@ -108,7 +108,7 @@ void FMSLoader::appendDeparture() {
         appendDepartureAirportOrRwy();
         appendSID();
     } else {
-        logger::warn("Unknown departure airport %s", departureAirportName.c_str());
+        LOGW(fmt::format("Unknown departure airport %s", departureAirportName.c_str());
     }
 }
 
@@ -119,7 +119,7 @@ void FMSLoader::appendArrival() {
         appendApproach();
         appendArrivalAirportOrRwy();
     } else {
-        logger::warn("Unknown arrival airport %s", arrivalAirportName.c_str());
+        LOGW(fmt::format("Unknown arrival airport %s", arrivalAirportName.c_str());
     }
 
 }
@@ -135,15 +135,15 @@ void FMSLoader::appendDepartureAirportOrRwy() {
         if (oppRwy) {
             appendWaypoint(idRwyDER, oppRwy->getLocation(), "", departureAirport->getElevationFt());
         }
-        logger::info("Using rwy %s for %s departure", departureRunway->getIdent().c_str(),
+        LOGI(fmt::format("Using rwy %s for %s departure", departureRunway->getIdent().c_str(),
                     departureAirport->getIdent().c_str());
     } else {
         auto w = Waypoint(departureAirport, "", departureAirport->getElevationFt());
         waypoints.push_back(w);
         if (departureRwyName.empty()) {
-            logger::info("No departure runway specified");
+            LOGI(fmt::format("No departure runway specified");
         } else {
-            logger::warn("Couldn't find runway '%s' at %s", departureRwyName.c_str(), departureAirport->getIdent().c_str());
+            LOGW(fmt::format("Couldn't find runway '%s' at %s", departureRwyName.c_str(), departureAirport->getIdent().c_str());
         }
     }
 }
@@ -203,14 +203,14 @@ void FMSLoader::appendArrivalAirportOrRwy() {
         if (oppRwy) {
             appendWaypoint(idRwy_DER, oppRwy->getLocation(), "", arrivalAirport->getElevationFt());
         }
-        logger::info("Using rwy %s for %s arrival", arrivalRwy->getIdent().c_str(),
+        LOGI(fmt::format("Using rwy %s for %s arrival", arrivalRwy->getIdent().c_str(),
                     arrivalAirport->getIdent().c_str());
     } else {
         waypoints.push_back(Waypoint(arrivalAirport, "", arrivalAirport->getElevationFt()));
         if (arrivalRwyName.empty()) {
-            logger::info("No arrival runway specified");
+            LOGI(fmt::format("No arrival runway specified");
         } else {
-            logger::warn("Couldn't find runway '%s' at %s", arrivalRwyName.c_str(), arrivalAirport->getIdent().c_str());
+            LOGW(fmt::format("Couldn't find runway '%s' at %s", arrivalRwyName.c_str(), arrivalAirport->getIdent().c_str());
         }
     }
 }

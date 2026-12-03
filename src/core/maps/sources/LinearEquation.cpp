@@ -37,8 +37,8 @@ void LinearEquation::initialiseFrom3PointsW2P(double px1, double py1, double wx1
      */
     double angleRadians = std::atan2(-bx, ax); // angleRadians = trig maths convention : -CW, +CCW
     angle = -angleRadians * world::RAD_TO_DEG; // angle = compass/kml convention : -CCW, +CW
-    LOG_INFO(dbg, "    ax = %4.10f, bx = %4.10f, cx = %4.10f, angle = %4.10f", ax, bx, cx, angle);
-    LOG_INFO(dbg, "    ay = %4.10f, by = %4.10f, cy = %4.10f", ay, by, cy);
+    LOGI(fmt::format("    ax = %4.10f, bx = %4.10f, cx = %4.10f, angle = %4.10f", ax, bx, cx, angle);
+    LOGI(fmt::format("    ay = %4.10f, by = %4.10f, cy = %4.10f", ay, by, cy);
 }
 
 void LinearEquation::initialiseFrom3PointsP2W(double wx1, double wy1, double px1, double py1,
@@ -54,8 +54,8 @@ void LinearEquation::initialiseFrom3PointsP2W(double wx1, double wy1, double px1
      */
     double angleRadians = std::atan2(ay, ax); // angleRadians = trig maths convention : -CW, +CCW
     angle = -angleRadians * world::RAD_TO_DEG; // angle = compass/kml convention : -CCW, +CW
-    LOG_INFO(dbg, "    ax = %4.10f, bx = %4.10f, cx = %4.10f, angle = %4.10f", ax, bx, cx, angle);
-    LOG_INFO(dbg, "    ay = %4.10f, by = %4.10f, cy = %4.10f", ay, by, cy);
+    LOGI(fmt::format("    ax = %4.10f, bx = %4.10f, cx = %4.10f, angle = %4.10f", ax, bx, cx, angle);
+    LOGI(fmt::format("    ay = %4.10f, by = %4.10f, cy = %4.10f", ay, by, cy);
 }
 
 void LinearEquation::calculateCoeffsFrom3Points(double rx1, double ry1, double x1, double y1,
@@ -110,12 +110,12 @@ void LinearEquation::initialiseFrom2PointsAndAngleP2W(double wx1, double wy1, do
     by = Sy * std::cos(-angle);
     cy = wy1 - ay * px1 - by * py1;
 
-    LOG_INFO(dbg, "ax = %4.10f, bx = %4.10f, cx = %4.10f, Sx = %4.10f", ax, bx, cx, Sx);
-    LOG_INFO(dbg, "ay = %4.10f, by = %4.10f, cy = %4.10f, Sy = %4.10f", ay, by, cy, Sy);
-    LOG_INFO(dbg, "X1, Y1       = %4.6f, %4.6f", wx1, wy1);
-    LOG_INFO(dbg, "recalculated = %4.6f, %4.6f", getResult(px1, py1).first, getResult(px1, py1).second);
-    LOG_INFO(dbg, "X2, Y2       = %4.6f, %4.6f", wx2, wy2);
-    LOG_INFO(dbg, "recalculated = %4.6f, %4.6f", getResult(px2, py2).first, getResult(px2, py2).second);
+    LOGI(fmt::format("ax = %4.10f, bx = %4.10f, cx = %4.10f, Sx = %4.10f", ax, bx, cx, Sx);
+    LOGI(fmt::format("ay = %4.10f, by = %4.10f, cy = %4.10f, Sy = %4.10f", ay, by, cy, Sy);
+    LOGI(fmt::format("X1, Y1       = %4.6f, %4.6f", wx1, wy1);
+    LOGI(fmt::format("recalculated = %4.6f, %4.6f", getResult(px1, py1).first, getResult(px1, py1).second);
+    LOGI(fmt::format("X2, Y2       = %4.6f, %4.6f", wx2, wy2);
+    LOGI(fmt::format("recalculated = %4.6f, %4.6f", getResult(px2, py2).first, getResult(px2, py2).second);
 }
 
 void LinearEquation::initialiseFrom2PointsAndAngleW2P(double px1, double py1, double wx1, double wy1,
@@ -153,12 +153,12 @@ void LinearEquation::initialiseFrom2PointsAndAngleW2P(double px1, double py1, do
     by = Sy * std::cos(angle);
     cy = py1 - ay * wx1 - by * wy1;
 
-    LOG_INFO(dbg, "ax = %4.10f, bx = %4.10f, cx = %4.10f, Sx = %4.10f", ax, bx, cx, Sx);
-    LOG_INFO(dbg, "ay = %4.10f, by = %4.10f, cy = %4.10f, Sy = %4.10f", ay, by, cy, Sy);
-    LOG_INFO(dbg, "px1, py1     = %4.6f, %4.6f", px1, py1);
-    LOG_INFO(dbg, "recalculated = %4.6f, %4.6f", getResult(wx1, wy1).first, getResult(wx1, wy1).second);
-    LOG_INFO(dbg, "px2, py2     = %4.6f, %4.6f", px2, py2);
-    LOG_INFO(dbg, "recalculated = %4.6f, %4.6f", getResult(wx2, wy2).first, getResult(wx2, wy2).second);
+    LOGI(fmt::format("ax = %4.10f, bx = %4.10f, cx = %4.10f, Sx = %4.10f", ax, bx, cx, Sx);
+    LOGI(fmt::format("ay = %4.10f, by = %4.10f, cy = %4.10f, Sy = %4.10f", ay, by, cy, Sy);
+    LOGI(fmt::format("px1, py1     = %4.6f, %4.6f", px1, py1);
+    LOGI(fmt::format("recalculated = %4.6f, %4.6f", getResult(wx1, wy1).first, getResult(wx1, wy1).second);
+    LOGI(fmt::format("px2, py2     = %4.6f, %4.6f", px2, py2);
+    LOGI(fmt::format("recalculated = %4.6f, %4.6f", getResult(wx2, wy2).first, getResult(wx2, wy2).second);
 }
 
 void LinearEquation::initialiseFromChartfoxP2W(double k, double transformAngle, double tx, double ty, double aspectRatio) {
@@ -206,8 +206,8 @@ void LinearEquation::calculateReverseCoeffs(const LinearEquation & le) {
     by =  le.ax / divy;
     cy = (le.ay * le.cx - le.cy * le.ax) / divy;
 
-    LOG_INFO(0, "  ax = %4.10f, bx = %4.10f, cx = %4.10f, divx = %4.10f, ", ax, bx, cx, divx);
-    LOG_INFO(0, "  ay = %4.10f, by = %4.10f, cy = %4.10f, divy = %4.10f, ", ay, by, cy, divy);
+    LOGD(fmt::format("  ax = %4.10f, bx = %4.10f, cx = %4.10f, divx = %4.10f, ", ax, bx, cx, divx);
+    LOGD(fmt::format("  ay = %4.10f, by = %4.10f, cy = %4.10f, divy = %4.10f, ", ay, by, cy, divy);
 }
 
 std::pair<double,double> LinearEquation::getResult(double x, double y) const {

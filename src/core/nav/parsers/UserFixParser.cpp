@@ -78,11 +78,11 @@ void UserFixParser::parseLine() {
         }
 
     } catch (const std::exception &e) {
-        LOG_WARN("Unable to parse userfix @ line %d, type=%d, name='%s', ident='%s', %f, %f",
+        LOGW(fmt::format("Unable to parse userfix @ line %d, type=%d, name='%s', ident='%s', %f, %f",
                 lineNum, userFix.type, userFix.name.c_str(), userFix.ident.c_str(),
                 userFix.latitude, userFix.longitude);
     }
-    LOG_INFO(0, "type=%d, name='%s', ident='%s', %f, %f",
+    LOGD(fmt::format("type=%d, name='%s', ident='%s', %f, %f",
             userFix.type, userFix.name.c_str(), userFix.ident.c_str(),
             userFix.latitude, userFix.longitude);
 

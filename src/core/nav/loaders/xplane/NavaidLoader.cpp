@@ -39,7 +39,7 @@ void NavaidLoader::load(const std::filesystem::path& file) {
         try {
             onNavaidLoaded(data);
         } catch (const std::exception &e) {
-            logger::warn("Can't parse navaid %s: %s", data.id.c_str(), e.what());
+            LOGW(fmt::format("Can't parse navaid %s: %s", data.id.c_str(), e.what());
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");
@@ -47,7 +47,7 @@ void NavaidLoader::load(const std::filesystem::path& file) {
     });
     parser.loadNavaids();
     addPendingGLSs();
-    logger::info("Loaded %d FPAP and %d GLS approaches, skipped %d FPAP/GLS approaches of airports or runways not in the NAV database",
+    LOGI(fmt::format("Loaded %d FPAP and %d GLS approaches, skipped %d FPAP/GLS approaches of airports or runways not in the NAV database",
                  loadedFPAPs, loadedGLSs, skippedFPAPs);
 }
 

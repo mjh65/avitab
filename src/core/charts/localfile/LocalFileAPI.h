@@ -17,10 +17,13 @@
  */
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 #include <regex>
+#include <filesystem>
 #include "LocalFileChart.h"
+#include "Logger.h"
 
 namespace localfile {
 
@@ -35,6 +38,7 @@ public:
     void loadChart(std::shared_ptr<LocalFileChart> chart);
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::filesystem::path chartsPath;
     std::regex filter;
 };

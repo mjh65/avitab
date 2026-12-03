@@ -29,7 +29,7 @@ RouteFinder::RouteFinder(std::shared_ptr<NavDatabase> w, NodePtr d, NodePtr a, A
 }
 
 std::shared_ptr<Route> RouteFinder::find() {
-    logger::verbose("Searching route from %s to %s", departure->getIdent().c_str(), arrival->getIdent().c_str());
+    LOGD(fmt::format("Searching route from %s to %s", departure->getIdent().c_str(), arrival->getIdent().c_str());
     directDistance = departure->getLocation().surfaceDistanceTo(arrival->getLocation());
 
     auto from = departure;
@@ -49,7 +49,7 @@ std::shared_ptr<Route> RouteFinder::find() {
     while (!openSet.empty()) {
         NodePtr current = getLowestOpen();
         if (current == goal) {
-            logger::verbose("Route found");
+            LOGD(fmt::format("Route found");
             auto rp = reconstructPath(goal);
             return std::make_shared<Route>(rp);
         }
@@ -88,12 +88,12 @@ std::shared_ptr<Route> RouteFinder::find() {
         }
     }
 
-    logger::verbose("No route found");
+    LOGD(fmt::format("No route found");
     throw std::runtime_error("No route found");
 }
 
 std::vector<Route::Leg> RouteFinder::reconstructPath(NodePtr &lastFix) {
-    logger::info("Backtracking route...");
+    LOGI(fmt::format("Backtracking route...");
     std::vector<Route::Leg> res;
     std::vector<world::Location> locations;
 

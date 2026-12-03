@@ -128,7 +128,7 @@ std::shared_ptr<RunwayModel> AirportModel::getClosestRunway(const std::string& n
             diff -= 360;
         }
         if (std::abs(diff) <= 30) {
-            //logger::verbose("Renaming runway %s to %s for airport %s due to newer nav data", it->first.c_str(), name.c_str(), ident.c_str());
+            //LOGD(fmt::format("Renaming runway %s to %s for airport %s due to newer nav data", it->first.c_str(), name.c_str(), ident.c_str());
             rwy = it->second;
             runways.erase(it);
             rwy->rename(name);
@@ -253,7 +253,7 @@ std::shared_ptr<SID> AirportModel::getSIDByName(std::string sidName) const {
         for (auto &it: sids) {
             ss << it.first << " ";
         }
-        logger::warn("Couldn't find SID '%s', %s SIDs are %s",
+        LOGW(fmt::format("Couldn't find SID '%s', %s SIDs are %s",
             sidName.c_str(), getIdent().c_str(), ss.str().c_str());
         return nullptr;
     }
@@ -278,7 +278,7 @@ std::shared_ptr<STAR> AirportModel::getSTARByName(std::string starName) const {
         for (auto &it: stars) {
             ss << it.first << " ";
         }
-        logger::warn("Couldn't find STAR '%s', %s STARs are %s",
+        LOGW(fmt::format("Couldn't find STAR '%s', %s STARs are %s",
             starName.c_str(), getIdent().c_str(), ss.str().c_str());
         return nullptr;
     }
@@ -303,7 +303,7 @@ std::shared_ptr<Approach> AirportModel::getApproachByName(std::string appName) c
         for (auto &it: approaches) {
             ss << it.first << " ";
         }
-        logger::warn("Couldn't find APP '%s', %s APPs are %s",
+        LOGW(fmt::format("Couldn't find APP '%s', %s APPs are %s",
             appName.c_str(), getIdent().c_str(), ss.str().c_str());
         return nullptr;
     }

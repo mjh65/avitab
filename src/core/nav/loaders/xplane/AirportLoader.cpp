@@ -108,7 +108,7 @@ void AirportLoader::load(const std::filesystem::path& file) const {
         try {
             onAirportLoaded(data);
         } catch (const std::exception &e) {
-            logger::warn("Can't parse airport %s: %s", data.id.c_str(), e.what());
+            LOGW(fmt::format("Can't parse airport %s: %s", data.id.c_str(), e.what());
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");
@@ -120,7 +120,7 @@ void AirportLoader::load(const std::filesystem::path& file) const {
 void AirportLoader::onAirportLoaded(const AirportData& port) const {
     if (std::isnan(port.latitude) || std::isnan(port.longitude)) {
         if (port.runways.empty() && port.heliports.empty()) {
-            logger::warn("Airport %s has no location or landing points, discarding", port.id.c_str());
+            LOGW(fmt::format("Airport %s has no location or landing points, discarding", port.id.c_str());
             return;
         }
     }
@@ -197,7 +197,7 @@ void AirportLoader::onAirportLoaded(const AirportData& port) const {
             heading = tr.hdgDegrees();
             length = end1Loc.surfaceDistanceTo(end2Loc) - end1.displace - end2.displace;
         } else {
-            LOG_WARN("%s has runway with %d ends!", port.id.c_str(), entry.ends.size());
+            LOGW(fmt::format("%s has runway with %d ends!", port.id.c_str(), entry.ends.size());
         }
 
         std::shared_ptr<navdb::RunwayModel> end0;
@@ -218,7 +218,7 @@ void AirportLoader::onAirportLoaded(const AirportData& port) const {
                     end0 = rwy;
                 } else {
                     airport->addRunwayEnds(end0, rwy);
-                    LOG_VERBOSE(0,"%s runway pair %s & %s", port.id.c_str(), end0->getName().c_str(), rwy->getName().c_str());
+                    LOGD(fmt:format("{} runway pair {} & {}", port.id.c_str(), end0->getName().c_str(), rwy->getName().c_str()));
                 }
             }
         }
@@ -263,7 +263,7 @@ void AirportLoader::patchCustomSceneryRunwaySurfaces(const AirportData& defaultA
             auto defaultSurface = defaultRwySurfaceCode.find(runwayID);
             if (defaultSurface != defaultRwySurfaceCode.end()) {
                  rwy->setSurfaceType(mapToSurfaceMaterial(defaultSurface->second));
-                 LOG_INFO(0, "For custom scenery %s, rwy %s, transparent surface overridden with %s from default scenery",
+                 LOGD(fmt::format("For custom scenery %s, rwy %s, transparent surface overridden with %s from default scenery",
                      customAirport->getIdent().c_str(), runwayID.c_str(), rwy->getSurfaceTypeDescription());
             }
         }

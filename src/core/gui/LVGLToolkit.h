@@ -20,6 +20,7 @@
 #include <memory>
 #include "UiDriver.h"
 #include "gui/widgets/Screen.h"
+#include "Logger.h"
 
 namespace avitab {
 
@@ -39,6 +40,7 @@ public:
     unsigned long getFrameCount() const { return frameCounter; }
 
 private:
+    std::unique_ptr<logger::Logger> LOG;
     std::shared_ptr<UiDriverBase> const driver;
     std::shared_ptr<Screen> mainScreen;
 
