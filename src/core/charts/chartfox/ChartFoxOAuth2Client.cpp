@@ -46,7 +46,7 @@ void ChartFoxOAuth2Client::setCacheDirectory(const std::filesystem::path& dir)
 bool ChartFoxOAuth2Client::relogin()
 {
     // since the access token lasts for a year relogin hasn't been implemented
-    logger::verbose("ChartFoxOAuth2Client::relogin() UNIMPLEMENTED");
+    LOGD("ChartFoxOAuth2Client::relogin() UNIMPLEMENTED");
     return false;
 }
 
@@ -198,7 +198,7 @@ void ChartFoxOAuth2Client::tryWithRelogin(std::function<void()> f)
         f();
     } catch (const apis::HTTPException &e) {
         if (e.getStatusCode() == apis::HTTPException::UNAUTHORIZED || e.getStatusCode() == apis::HTTPException::FORBIDDEN) {
-            logger::info("Access token expired, trying refresh_token");
+            LOGI("Access token expired, trying refresh_token");
             if (relogin()) {
                 restClient.setBearer(accessToken);
                 f();

@@ -22,6 +22,7 @@
 #include <string>
 #include "image/Image.h"
 #include "charts/Chart.h"
+#include "Logger.h"
 
 namespace navigraph {
 
@@ -31,7 +32,8 @@ struct ChartGEOReference {
     bool valid = false;
 };
 
-class NavigraphChart: public apis::Chart {
+class NavigraphChart : public apis::Chart, public lgr::Logger
+{
 public:
     NavigraphChart(const nlohmann::json &json);
     virtual ~NavigraphChart() = default;

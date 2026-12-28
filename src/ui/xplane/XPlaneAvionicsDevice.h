@@ -21,10 +21,11 @@
 #include <XPLM/XPLMDisplay.h>
 #include <nlohmann/json_fwd.hpp>
 #include <memory>
+#include "Logger.h"
 
 struct XPlaneUiSharedData;
 
-class XPlaneAvionicsDevice
+class XPlaneAvionicsDevice : public lgr::Logger
 {
 public:
     XPlaneAvionicsDevice(XPlaneUiSharedData & data);

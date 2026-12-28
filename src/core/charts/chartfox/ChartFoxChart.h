@@ -22,10 +22,12 @@
 #include <string>
 #include "image/Image.h"
 #include "charts/Chart.h"
+#include "Logger.h"
 
 namespace chartfox {
 
-class ChartFoxChart: public apis::Chart {
+class ChartFoxChart : public lgr::Logger, public apis::Chart
+{
 public:
     ChartFoxChart(const nlohmann::json &json, int code);
     virtual ~ChartFoxChart() = default;

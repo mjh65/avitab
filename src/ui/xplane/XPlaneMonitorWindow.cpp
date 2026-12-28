@@ -35,7 +35,7 @@ XPlaneMonitorWindow::XPlaneMonitorWindow(XPlaneUiSharedData &data)
 }
 
 void XPlaneMonitorWindow::create() {
-    //logger::verbose("XPlaneMonitorWindow::create() wh=%lx", winHandle);
+    //LOGD("XPlaneMonitorWindow::create() wh=%lx", winHandle);
     assert(!winHandle);
     if (winHandle) return;
 
@@ -50,7 +50,7 @@ void XPlaneMonitorWindow::create() {
     auto wr = winCreateLeft + winWidth;
     wr = std::max(wr, sLeft + 40);
     winCreateLeft = wr - winWidth;
-    //logger::verbose("  l,t,w,h(%d,%d,%d,%d)", winCreateLeft, winCreateTop, winWidth, winHeight);
+    //LOGD("  l,t,w,h(%d,%d,%d,%d)", winCreateLeft, winCreateTop, winWidth, winHeight);
 
     // Create an XPlane desktop (floating) window
     XPLMCreateWindow_t cwp;
@@ -92,7 +92,7 @@ void XPlaneMonitorWindow::create() {
 }
 
 void XPlaneMonitorWindow::destroy() {
-    //logger::verbose("XPlaneMonitorWindow::destroy() wh=%lx", winHandle);
+    //LOGD("XPlaneMonitorWindow::destroy() wh=%lx", winHandle);
     if (!winHandle) return;
 
     winCreateLeft = xpWinLeft;
@@ -104,7 +104,7 @@ void XPlaneMonitorWindow::destroy() {
 }
 
 void XPlaneMonitorWindow::reposition() {
-    //logger::verbose("XPlaneMonitorWindow::reposition() wh=%lx", winHandle);
+    //LOGD("XPlaneMonitorWindow::reposition() wh=%lx", winHandle);
     if (winHandle) {
         destroy();
     }

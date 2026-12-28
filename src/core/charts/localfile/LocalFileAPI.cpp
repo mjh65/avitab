@@ -61,7 +61,7 @@ std::vector<std::shared_ptr<apis::Chart>> LocalFileAPI::getChartsFor(const std::
             charts.push_back(chart);
         }
     } catch (const std::exception &e) {
-        logger::verbose("Couldn't get local charts for %s: %s", icao.c_str(), e.what());
+        LOGD("Couldn't get local charts for %s: %s", icao.c_str(), e.what());
     }
 
     return charts;

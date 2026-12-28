@@ -119,7 +119,8 @@ int main(int argc, char **argv) {
     std::set_terminate([] { std::_Exit(86); });
     if (argc != 2) return 2;
     if (curl_global_init(CURL_GLOBAL_ALL) != CURLE_OK) return 2;
-    logger::init(std::filesystem::current_path());
+    std::vector<const char *> filters = { "F", "F", "F", "F", "F", "F" };
+    lgr::configure(std::filesystem::current_path(), filters);
     int status = 0;
     try {
         runTest(argv[1]);

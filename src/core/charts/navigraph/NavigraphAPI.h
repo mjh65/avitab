@@ -30,10 +30,12 @@
 #include "charts/APICall.h"
 #include "OIDCClient.h"
 #include "NavigraphChart.h"
+#include "Logger.h"
 
 namespace navigraph {
 
-class NavigraphAPI {
+class NavigraphAPI : public lgr::Logger
+{
 public:
     using ChartsList = std::vector<std::shared_ptr<apis::Chart>>;
 

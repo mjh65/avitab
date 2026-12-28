@@ -22,11 +22,13 @@
 #include <string>
 #include <XPLM/XPLMDataAccess.h>
 #include "SimData.h"
+#include "Logger.h"
 
 namespace xdata {
 
 // This class may only be used by the simDriver thread
-class DataCache {
+class DataCache : public lgr::Logger
+{
 public:
     EnvData getData(const std::string &dataRef);
     EnvData getLocationData(const avitab::AircraftID plane, const LocationPartIndex part);

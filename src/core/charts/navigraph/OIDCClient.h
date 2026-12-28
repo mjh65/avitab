@@ -26,6 +26,7 @@
 #include "charts/Crypto.h"
 #include "charts/RESTClient.h"
 #include "AuthServer.h"
+#include "Logger.h"
 
 namespace navigraph {
 
@@ -34,7 +35,8 @@ public:
     const char *what() const noexcept override;
 };
 
-class OIDCClient {
+class OIDCClient : public lgr::Logger
+{
 public:
     using AuthCallback = std::function<void()>;
 

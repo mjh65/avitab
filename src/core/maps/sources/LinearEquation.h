@@ -18,9 +18,12 @@
 #pragma once
 
 #include <utility>
+#include "Logger.h"
+
 namespace maps {
 
-class LinearEquation {
+class LinearEquation : public lgr::Logger
+{
 public:
 
     void   initialiseFrom3PointsW2P(double px1, double py1, double wx1, double wy1,

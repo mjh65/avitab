@@ -83,7 +83,7 @@ void MsfsAddonSimDriver::tryConnectToMsfsSim()
 {
     if (SUCCEEDED(SimConnect_Open(&hSimConnect, "Avitab", NULL, 0, 0, 0)))
     {
-        LOG_INFO(1, "Connected to MS Flight Simulator!");
+        LOGI("Connected to MS Flight Simulator!");
 
         // Request an event when the simulation starts or stops
         SimConnect_SubscribeToSystemEvent(hSimConnect, EVENT_SIM_STATE, "Sim");
@@ -101,7 +101,7 @@ void MsfsAddonSimDriver::tryConnectToMsfsSim()
         (void)SimConnect_RequestDataOnSimObject(hSimConnect,USER_AIRCRAFT_LOCATION, LOCATION_DEFINITION, SIMCONNECT_OBJECT_ID_USER, SIMCONNECT_PERIOD_SECOND);
 
     } else {
-        LOG_INFO(1, "Did not connect to MS Flight Simulator, hSimConnect = %p", hSimConnect);
+        LOGI("Did not connect to MS Flight Simulator, hSimConnect = %p", hSimConnect);
         hSimConnect = NULL;
     }
 }
@@ -110,7 +110,7 @@ void MsfsAddonSimDriver::retrieveMsfsObjectData()
 {
     // Ask for updates about other aircraft locations - seems like this needs to be done every time an update is wanted
     HRESULT hr = SimConnect_RequestDataOnSimObjectType(hSimConnect, OTHER_AIRCRAFT_LOCATIONS, LOCATION_DEFINITION, REQUEST_DATA_RANGE, SIMCONNECT_SIMOBJECT_TYPE_AIRCRAFT);
-    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "SimConnect_RequestDataOnSimObjectType() -> %ld", hr);
+    LOGD("SimConnect_RequestDataOnSimObjectType() -> %ld", hr);
 
     while (1) {
         // using SimConnect_GetNextDispatch() rather than the callback because we don't really know how many
@@ -118,7 +118,7 @@ void MsfsAddonSimDriver::retrieveMsfsObjectData()
         SIMCONNECT_RECV* pData;
         DWORD cbData;
         HRESULT hr = SimConnect_GetNextDispatch(hSimConnect, &pData, &cbData);
-        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "SimConnect_GetNextDispatch() -> %ld", hr);
+        LOGD("SimConnect_GetNextDispatch() -> %ld", hr);
         if ((hr == S_OK) && (pData->dwID != SIMCONNECT_RECV_ID_NULL)) {
             handleMsfsDispatch(pData, cbData);
         } else {
@@ -131,28 +131,28 @@ void MsfsAddonSimDriver::retrieveMsfsObjectData()
 void CALLBACK MsfsAddonSimDriver::handleMsfsDispatch(SIMCONNECT_RECV* pData, DWORD cbData)
 {
     // handle callback data
-    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "HandleMsfsDispatch (%d,%d,%d)", pData->dwSize, pData->dwVersion, pData->dwID);
+    LOGD("HandleMsfsDispatch (%d,%d,%d)", pData->dwSize, pData->dwVersion, pData->dwID);
     switch (pData->dwID) {
 
     case SIMCONNECT_RECV_ID_QUIT: // user has quit MSFS, so our sim connection has gone
-        LOG_INFO(1, "Disconnected from MS Flight Simulator!");
+        LOGI("Disconnected from MS Flight Simulator!");
         (void)SimConnect_Close(hSimConnect);
         hSimConnect = NULL;
         resetLocations();
         break;
 
     case SIMCONNECT_RECV_ID_SIMOBJECT_DATA: // user aircraft location
-        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "Receiving sim object data");
+        LOGD("Receiving sim object data");
         updateAircraftLocation(reinterpret_cast<SIMCONNECT_RECV_SIMOBJECT_DATA *>(pData), true);
         break;
 
     case SIMCONNECT_RECV_ID_SIMOBJECT_DATA_BYTYPE: // other aircraft locations
-        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "Receiving sim object data by type");
+        LOGD("Receiving sim object data by type");
         updateAircraftLocation(reinterpret_cast<SIMCONNECT_RECV_SIMOBJECT_DATA *>(pData), false);
         break;
 
     case SIMCONNECT_RECV_ID_EVENT: // some event (we subscribed to) has occurred
-        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "Receiving event");
+        LOGD("Receiving event");
         break;
 
     }
@@ -160,13 +160,13 @@ void CALLBACK MsfsAddonSimDriver::handleMsfsDispatch(SIMCONNECT_RECV* pData, DWO
 
 void MsfsAddonSimDriver::updateAircraftLocation(SIMCONNECT_RECV_SIMOBJECT_DATA *pObjData, bool isUserAircraft)
 {
-    LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "dwRequestID = %ld, dwObjectID = %ld, dwDefineID = %ld, dwFlags = %ld, dwentrynumber = %ld, dwoutof = %ld, dwDefineCount = %ld",
+    LOGD("dwRequestID = %ld, dwObjectID = %ld, dwDefineID = %ld, dwFlags = %ld, dwentrynumber = %ld, dwoutof = %ld, dwDefineCount = %ld",
             pObjData->dwRequestID, pObjData->dwObjectID, pObjData->dwDefineID, pObjData->dwFlags, pObjData->dwentrynumber, pObjData->dwoutof, pObjData->dwDefineCount);
 
     SimObjectLocation *pLoc = reinterpret_cast<SimObjectLocation*>(&pObjData->dwData);
     if (SUCCEEDED(StringCbLengthA(&pLoc->title[0], sizeof(pLoc->title), NULL))) // security check
     {
-        LOG_VERBOSE(MSFS_VERBOSE_LOGGING, "Title=\"%s\", Lat=%f  Lon=%f  Alt=%f  Heading=%f",
+        LOGD("Title=\"%s\", Lat=%f  Lon=%f  Alt=%f  Heading=%f",
                     pLoc->title, pLoc->latitude, pLoc->longitude, pLoc->altitude, pLoc->heading);
         std::lock_guard<std::mutex> lock(stateMutex);
         if (isUserAircraft) {

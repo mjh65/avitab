@@ -23,10 +23,12 @@
 #include <mbedtls/aes.h>
 #include <string>
 #include <vector>
+#include "Logger.h"
 
 namespace apis {
 
-class Crypto {
+class Crypto : public lgr::Logger
+{
 public:
     Crypto();
     std::vector<uint8_t> sha256(const std::string &in) const;

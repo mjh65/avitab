@@ -179,7 +179,7 @@ void XPlaneBaseWindow::watchdog() {
     // It gets reset on every call to onDraw. If it reaches 10 then the window is not
     // being drawn. It might have been closed, or moved off-screen. Either way ...
     if (++noDrawWatchdog >= 10) {
-        //logger::verbose("Watchdog detected inactive window (%s) - closing", windowType());
+        //LOGD("Watchdog detected inactive window (%s) - closing", windowType());
         destroy();
         noDrawWatchdog = 0;
     }

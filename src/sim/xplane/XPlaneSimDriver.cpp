@@ -48,7 +48,7 @@ XPlaneSimDriver::XPlaneSimDriver()
 XPlaneSimDriver::~XPlaneSimDriver() {
     // by the time we reach this point all of the X-Plane resources should have been cleaned up
     // the only remaining stuff should be handled by smart pointers, so nothing explicit to do here
-    logger::verbose("~XPlaneSimDriver");
+    LOGD("~XPlaneSimDriver");
 }
 
 void XPlaneSimDriver::start(std::shared_ptr<avitab::Settings> prefs, std::shared_ptr<avitab::AviTabCore> c, std::shared_ptr<XPlaneUiDriver> ui) {
@@ -225,11 +225,11 @@ XPLMFlightLoopID XPlaneSimDriver::createFlightLoop() {
             return interval;
         } catch (const std::exception &e) {
             if (!us->flightLoopErrorLogged) {
-                logger::error("Exception in flight loop: %s", e.what());
+                gLOGE("xpsim","Exception in flight loop: %s", e.what());
             }
         } catch (...) {
             if (!us->flightLoopErrorLogged) {
-                logger::error("Unknown exception in flight loop");
+                gLOGE("xpsim","Unknown exception in flight loop");
             }
         }
         // Never let an exception escape into XPLM. Retry next frame, without
@@ -373,7 +373,7 @@ float XPlaneSimDriver::onFlightLoop(float elapsedSinceLastCall, float elapseSinc
             tcasLat.size(), tcasLon.size(), tcasPsi.size(), tcasEle.size()});
         const bool incomplete = available < static_cast<size_t>(tcasAircraftCount);
         if (incomplete && !tcasDataIncomplete) {
-            logger::warn("Incomplete TCAS position arrays: using %zu of %d aircraft", available, tcasAircraftCount);
+            LOGW("Incomplete TCAS position arrays: using %zu of %d aircraft", available, tcasAircraftCount);
         }
         tcasDataIncomplete = incomplete;
 
@@ -462,7 +462,7 @@ std::vector<float> XPlaneSimDriver::getMagneticVariations(std::vector<world::Loc
 
     auto res = futureData.get();
     auto duration = std::chrono::steady_clock::now() - startAt;
-    LOG_INFO(0, "Time to get %d magnetic variations: %d millis", locs.size(),
+    LOGD("Time to get %d magnetic variations: %d millis", locs.size(),
              std::chrono::duration_cast<std::chrono::milliseconds>(duration).count());
     return res;
 }
@@ -482,7 +482,7 @@ std::string XPlaneSimDriver::getMETARForAirport(const std::string &icao) {
 
         metar = futureData.get();
         auto duration = std::chrono::steady_clock::now() - startAt;
-        logger::verbose("Time to get METAR: %d millis",
+        LOGD("Time to get METAR: %d millis",
             std::chrono::duration_cast<std::chrono::milliseconds>(duration).count());
     } else {
         // REFACTOR - if we decide to restore XP11 METAR, then we can do it here by scanning the METAR.rwx
@@ -514,7 +514,7 @@ int XPlaneSimDriver::getWeatherAtLocation(const world::Location &loc, const floa
         });
         std::tie(detailed, winfo) = futureData.get();
         auto duration = std::chrono::steady_clock::now() - startAt;
-        logger::verbose("Time to get Weather: %d millis",
+        LOGD("Time to get Weather: %d millis",
             std::chrono::duration_cast<std::chrono::milliseconds>(duration).count());
         str << "Wind ";
          if ((winfo.wind_spd_alt * world::MS_TO_KT) <= 3) {
@@ -537,8 +537,8 @@ int XPlaneSimDriver::getWeatherAtLocation(const world::Location &loc, const floa
         for (int i = 0; i < numOfCloudLayers; i++) {
             XPLMWeatherInfoClouds_t clouds;
             clouds = winfo.cloud_layers[i];
-            logger::verbose("Cloud Coverage %d: %.3f", i, clouds.coverage);
-            logger::verbose("        base %f; top %f",
+            LOGD("Cloud Coverage %d: %.3f", i, clouds.coverage);
+            LOGD("        base %f; top %f",
                  std::round(clouds.alt_base * world::M_TO_FT),
                  std::round(clouds.alt_top * world::M_TO_FT));
             if (std::round(clouds.coverage * 100) > SKY_CLEAR) {
@@ -655,15 +655,6 @@ void XPlaneSimDriver::updatePlaneCount() {
         otherAircraftCount = 0;
     }
     tcasAircraftCount = dataCache.getData("sim/cockpit2/tcas/indicators/tcas_num_acf").intValue;
-}
-
-bool XPlaneSimDriver::getLogToStdout() {
-    try {
-        auto config = std::make_unique<avitab::JsonConfig>(getDataRootPath() / "config.json");
-        return config->getBool("/AviTab/logToStdOut");
-    } catch(...) {
-    }
-    return false;
 }
 
 void XPlaneSimDriver::getMouseLoc(int &x, int &y) {

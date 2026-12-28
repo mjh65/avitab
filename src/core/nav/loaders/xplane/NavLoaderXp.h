@@ -21,6 +21,7 @@
 #include <string>
 #include <memory>
 #include <vector>
+#include "Logger.h"
 
 namespace navdb {
 class NavDatabase;
@@ -32,7 +33,8 @@ namespace xdata {
 
 class AirportLoader;
 
-class XplaneNavDataLoader {
+class XplaneNavDataLoader : public lgr::Logger
+{
 public:
     XplaneNavDataLoader(const navdb::NavDbManager &parent, const std::filesystem::path & xpInstallRoot);
     virtual ~XplaneNavDataLoader() = default;

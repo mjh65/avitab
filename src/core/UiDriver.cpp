@@ -17,12 +17,13 @@
  */
 
 #include "UiDriver.h"
-#include "Logger.h"
+#include <fmt/core.h>
 #include <cstring>
 
 namespace avitab {
 
-UiDriverBase::UiDriverBase() {
+UiDriverBase::UiDriverBase()
+{
     resize(INITIAL_WIDTH, INITIAL_HEIGHT);
 }
 
@@ -31,6 +32,7 @@ void UiDriverBase::setResizeCallback(ResizeCallback cb) {
 }
 
 void UiDriverBase::resize(int newWidth, int newHeight) {
+    LOGD(fmt::format("UiDriverBase::resize({},{})", newWidth, newHeight));
     bufferWidth = newWidth;
     bufferHeight = newHeight;
     buffer.resize(bufferWidth * bufferHeight);
@@ -69,7 +71,7 @@ uint32_t* UiDriverBase::data() {
 
 void UiDriverBase::setWantKeyInput(bool wantKeys) {
     if (enableKeyInput != wantKeys) {
-        logger::verbose("Want key input: %d", wantKeys);
+        LOGD("Want key input: %d", wantKeys);
     }
     enableKeyInput = wantKeys;
 }
@@ -98,7 +100,7 @@ uint32_t UiDriverBase::popKeyPress() {
 }
 
 UiDriverBase::~UiDriverBase() {
-    logger::verbose("Destroying GUI driver");
+    LOGS("Destroying GUI driver");
 }
 
 }

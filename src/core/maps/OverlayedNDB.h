@@ -18,11 +18,12 @@
 #pragma once
 
 #include "OverlayedFix.h"
+#include "Logger.h"
 
 namespace maps {
 
-class OverlayedNDB : public OverlayedFix {
-
+class OverlayedNDB : public OverlayedFix, public lgr::Logger
+{
 public:
     OverlayedNDB(IOverlayHelper *h, const navdb::NavFix *f);
 

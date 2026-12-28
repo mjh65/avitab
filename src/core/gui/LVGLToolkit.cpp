@@ -40,13 +40,13 @@ LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
         lv_log_register_print_cb([] (lv_log_level_t level, const char *file, uint32_t line, const char *msg) {
             switch (level) {
                 case LV_LOG_LEVEL_WARN:
-                    logger::warn("GUI: %s:%d %s", file, line, msg);
+                    gLOGW("lvgl","GUI: %s:%d %s", file, line, msg);
                     break;
                 case LV_LOG_LEVEL_ERROR:
-                    logger::error("GUI: %s:%d %s", file, line, msg);
+                    gLOGE("lvgl","GUI: %s:%d %s", file, line, msg);
                     break;
                 default:
-                    logger::verbose("GUI: %s:%d %s", file, line, msg);
+                    gLOGD("lvgl","GUI: %s:%d %s", file, line, msg);
                     break;
             }
         });
@@ -65,7 +65,7 @@ LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
 }
 
 LVGLToolkit::~LVGLToolkit() {
-    logger::verbose("~LVGLToolkit");
+    LOGD("~LVGLToolkit");
     driver->setWantKeyInput(false);
     mainScreen.reset();
     inputDriver.user_data = nullptr;

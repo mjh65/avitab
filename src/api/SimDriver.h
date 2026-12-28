@@ -28,6 +28,7 @@
 #include <filesystem>
 #include "WorldGeometry.h"
 #include "Navigation.h"
+#include "Logger.h"
 
 namespace avitab {
 
@@ -39,7 +40,8 @@ class AviTabCore;
 // The SimDriverBase interface defines methods for the Avitab core to interact with a simulation,
 // which may be X-Plane, MSFS, or the mock simulator (used for desktop testing).
 
-class SimDriverBase {
+class SimDriverBase : public lgr::Logger
+{
 public:
     SimDriverBase();
     virtual ~SimDriverBase() = default;

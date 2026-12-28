@@ -25,6 +25,7 @@
 #include <vector>
 #include "WorldGeometry.h"
 #include "nav/parsers/xplane/NavaidParser.h"
+#include "Logger.h"
 
 namespace navdb {
 class InMemoryNavDb;
@@ -35,7 +36,8 @@ namespace xdata {
 
 class XplaneNavDataLoader;
 
-class NavaidLoader {
+class NavaidLoader : public lgr::Logger
+{
 public:
     NavaidLoader(XplaneNavDataLoader* mgr);
     void load(const std::filesystem::path &file);

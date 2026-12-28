@@ -34,7 +34,7 @@ DocumentsApp::DocumentsApp(FuncsPtr appFuncs, const std::string &title, const st
 
     overlayConfig = std::make_shared<maps::OverlayConfig>();
     auto settings = api().getSettings();
-    appConfig.init(settings, "/" + group, [this] () { onAppConfigChanged(); });
+    appConfig.init(settings, std::string("/") + group, [this] () { onAppConfigChanged(); });
     generalConfig.init(settings, "/general", [this] () { onGeneralConfigChanged(); });
     overlayConfig->init(settings, "/overlay", [this] () { onOverlayConfigChanged(); });
     if (!generalConfig.showChartOverlays) {
@@ -179,7 +179,7 @@ void DocumentsApp::createDocumentTab(const std::filesystem::path &docPath) {
     try {
         loadFile(tab, docPath);
     } catch (const std::exception &e) {
-        logger::warn("Couldn't load file: %s", e.what());
+        LOGW("Couldn't load file: %s", e.what());
     }
 
     pages.push_back(tab);

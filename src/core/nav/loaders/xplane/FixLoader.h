@@ -19,6 +19,7 @@
 
 #include <memory>
 #include <filesystem>
+#include "Logger.h"
 
 namespace navdb {
 class InMemoryNavDb;
@@ -29,7 +30,8 @@ namespace xdata {
 class XplaneNavDataLoader;
 struct FixData;
 
-class FixLoader {
+class FixLoader : public lgr::Logger
+{
 public:
     FixLoader(XplaneNavDataLoader* mgr);
     void load(const std::filesystem::path &file);

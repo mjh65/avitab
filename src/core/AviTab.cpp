@@ -38,7 +38,7 @@
 
 namespace avitab {
 
-class AviTab : public AviTabCore, public AppFunctions {
+class AviTab : public lgr::Logger, public AviTabCore, public AppFunctions {
 public:
     AviTab();
     ~AviTab();
@@ -162,12 +162,14 @@ std::shared_ptr<AviTabCore> AviTabCore::CreateAviTabCore() {
     return std::make_shared<AviTab>();
 }
 
-AviTab::AviTab() {
+AviTab::AviTab()
+:   lgr::Logger("core")
+{
 }
 
 AviTab::~AviTab() {
     // runs in simDriver thread, destroy by PluginStop
-    logger::verbose("~AviTab");
+    LOGD("~AviTab");
 }
 
 void AviTab::start(std::shared_ptr<Settings> prefs, std::shared_ptr<SimDriverBase> sim, std::shared_ptr<UiDriverBase> gui) {
@@ -176,7 +178,7 @@ void AviTab::start(std::shared_ptr<Settings> prefs, std::shared_ptr<SimDriverBas
     // initialise all the background services, but don't enable them yet.
     // enable() should (re)start UI loop, disable() should pause UI loop.
     // stop() will be called once before product exits to clean up.
-    logger::verbose("Starting AviTab %s", AVITAB_VERSION_STR);
+    LOGD("Starting AviTab %s", AVITAB_VERSION_STR);
 
     settings = prefs;
     simDriver = sim;
@@ -211,7 +213,7 @@ void AviTab::start(std::shared_ptr<Settings> prefs, std::shared_ptr<SimDriverBas
 
 void AviTab::enable() {
     // runs in product main thread (for X-Plane plugin called by XPluginEnable).
-    logger::verbose("Enabling AviTab core");
+    LOGD("Enabling AviTab core");
 
     coreEnabled = true;
     executeLater(std::bind(&AviTab::buildHomeScreen, this));
@@ -221,7 +223,7 @@ void AviTab::enable() {
 
 void AviTab::disable() {
     // runs in product main thread (for X-Plane plugin called by XPluginDisable).
-    logger::verbose("Disabling AviTab core");
+    LOGD("Disabling AviTab core");
 
     executeLater(std::bind(&AviTab::teardownGUI, this));
     // wait until the GUI has been torn down
@@ -560,7 +562,7 @@ void AviTab::finishInstall() {
         (void)std::make_unique<JsonConfig>(mapConfigPath, defaultMapConfigJson());
     } catch (const std::exception &e) {
         // report to the log, but not totally fatal
-        logger::error("Unable to create default mapconfig.json");
+        LOGE("Unable to create default mapconfig.json");
     }
 }
 
@@ -627,7 +629,7 @@ void AviTab::coreThreadLoop() {
     using namespace std::chrono_literals;
     crash::ThreadCookie crashCookie;
 
-    logger::verbose("Core thread has id %d", std::this_thread::get_id());
+    LOGD("Core thread has id %d", std::this_thread::get_id());
 
     while (coreThreadActive) {
         if (coreEnabled) {
@@ -668,7 +670,7 @@ void AviTab::coreThreadLoop() {
                 // finally handle any keyboard events (including LVGL on-screen keyboard)
                 lvglUI->handleKeyboard();
             } catch (const std::exception &e) {
-                logger::error("Exception in GUI: %s", e.what());
+                LOGE("Exception in GUI: %s", e.what());
             }
 
             std::this_thread::sleep_for(1ms);
@@ -679,7 +681,7 @@ void AviTab::coreThreadLoop() {
         }
     }
 
-    logger::verbose("Core thread destroyed");
+    LOGD("Core thread destroyed");
 }
 
 static const char *defaultMapConfigJson() {

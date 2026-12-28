@@ -22,10 +22,12 @@
 #include <functional>
 #include <list>
 #include <vector>
+#include "Logger.h"
 
 namespace avitab {
 
-class Settings {
+class Settings : public lgr::Logger
+{
 public:
     Settings(const std::filesystem::path &settingsFile);
     ~Settings();

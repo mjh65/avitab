@@ -23,10 +23,12 @@
 #include <atomic>
 #include <mupdf/fitz.h>
 #include "Image.h"
+#include "Logger.h"
 
 namespace img {
 
-class Rasterizer {
+class Rasterizer : public lgr::Logger
+{
 public:
     Rasterizer(const std::filesystem::path &utf8Path);
     Rasterizer(const std::vector<uint8_t> &data, const std::string type);

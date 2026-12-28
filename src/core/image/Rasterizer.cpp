@@ -35,7 +35,7 @@ Rasterizer::Rasterizer(const std::vector<uint8_t> &data, const std::string type)
 }
 
 void Rasterizer::initFitz() {
-    logger::verbose("Init fitz in thread %d", std::this_thread::get_id());
+    LOGD("Init fitz in thread %d", std::this_thread::get_id());
     ctx = fz_new_context(nullptr, nullptr, FZ_STORE_UNLIMITED);
     if (!ctx) {
         throw std::runtime_error("Couldn't initialize fitz");
@@ -78,11 +78,11 @@ void Rasterizer::loadMemory(const std::vector<uint8_t> &data, const std::string 
 }
 
 void Rasterizer::loadDocument() {
-    logger::info("Loading document in thread %d", std::this_thread::get_id());
+    LOGI("Loading document in thread %d", std::this_thread::get_id());
 
     fz_try(ctx) {
         totalPages = fz_count_pages(ctx, doc);
-        logger::verbose("Document has %d pages", totalPages);
+        LOGD("Document has %d pages", totalPages);
     } fz_catch(ctx) {
         fz_drop_document(ctx, doc);
         throw std::runtime_error("Cannot count pages: " + std::string(fz_caught_message(ctx)));
@@ -99,7 +99,7 @@ void Rasterizer::loadDocument() {
         fz_drop_page(ctx, page);
     }
 
-    logger::info("Document loaded");
+    LOGI("Document loaded");
 }
 
 int Rasterizer::getTileSize() {
@@ -133,7 +133,7 @@ std::unique_ptr<Image> Rasterizer::loadTile(int page, int x, int y, int zoom, bo
     loadPage(page);
 
     if (logLoadTimes) {
-        logger::info("Loading tile %d, %d, %d, %d in thread %d", page, x, y, zoom, std::this_thread::get_id());
+        LOGI("Loading tile %d, %d, %d, %d in thread %d", page, x, y, zoom, std::this_thread::get_id());
     }
 
     auto image = std::make_unique<Image>(tileSize, tileSize, 0);
@@ -191,7 +191,7 @@ std::unique_ptr<Image> Rasterizer::loadTile(int page, int x, int y, int zoom, bo
             translateY = currentPageWidth * scale;
             break;
         default:
-            LOG_ERROR("Invalid preRotateAngle %d", preRotateAngle);
+            LOGE("Invalid preRotateAngle %d", preRotateAngle);
             break;
         }
 
@@ -229,7 +229,7 @@ std::unique_ptr<Image> Rasterizer::loadTile(int page, int x, int y, int zoom, bo
         if (logLoadTimes) {
             auto endAt = std::chrono::steady_clock::now();
             auto dur = std::chrono::duration_cast<std::chrono::milliseconds>(endAt - startAt).count();
-            logger::info("Tile loaded in %d millis", dur);
+            LOGI("Tile loaded in %d millis", dur);
         }
     } fz_catch(ctx) {
         if (dev) {
@@ -253,7 +253,7 @@ void Rasterizer::loadPage(int page) {
 
     freeCurrentPage();
 
-    logger::verbose("Loading page %d in thread %d", (int) page, std::this_thread::get_id());
+    LOGD("Loading page %d in thread %d", (int) page, std::this_thread::get_id());
 
     fz_try(ctx) {
         currentPageList = fz_new_display_list_from_page_number(ctx, doc, page);
@@ -262,7 +262,7 @@ void Rasterizer::loadPage(int page) {
         throw std::runtime_error("Cannot parse page: " + std::string(fz_caught_message(ctx)));
     }
 
-    logger::verbose("Page %d rasterized", currentPageNum);
+    LOGD("Page %d rasterized", currentPageNum);
 }
 
 float Rasterizer::zoomToScale(int zoom) const {

@@ -462,7 +462,7 @@ class LineEquation {
 public:
     LineEquation(int x1, int y1, int x2, int y2, int ref_x, int ref_y) {
         if ((x1 == x2) && (y1 == y2)) {
-            LOG_WARN("Attempt to construct line with 2 identical points");
+            gLOGW("image","Attempt to construct line with 2 identical points");
             x1++;
         }
         a = y1 - y2;
@@ -511,7 +511,7 @@ private:
 void Image::fillRectangle(int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3, uint32_t color) {
     if (((x0 == x1) && (y0 == y1)) || ((x0 == x2) && (y0 == y2)) || ((x0 == x3) && (y0 == y3)) ||
         ((x1 == x2) && (y1 == y2)) || ((x1 == x3) && (y1 == y3)) || ((x2 == x3) && (y2 == y3))) {
-        LOG_WARN("Requested with some identical points, skipping, fix calling code");
+        LOGW("Requested with some identical points, skipping, fix calling code");
         return;
     }
     int xCentre = (x0 + x1 + x2 + x3) / 4;

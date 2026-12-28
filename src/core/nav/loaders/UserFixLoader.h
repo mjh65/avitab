@@ -19,6 +19,7 @@
 
 #include <memory>
 #include "Navigation.h"
+#include "Logger.h"
 
 namespace navdb {
 
@@ -28,7 +29,7 @@ struct UserFixData;
 // data loaders because the user fixes can be updated at any time, so they
 // are, in essence, independent to whichever NAV database is in use.
 
-class UserFixLoader
+class UserFixLoader : public lgr::Logger
 {
 public:
     UserFixLoader() = default;

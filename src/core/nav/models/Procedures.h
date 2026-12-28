@@ -20,6 +20,7 @@
 #include <string>
 #include <functional>
 #include "Navigation.h"
+#include "Logger.h"
 
 namespace navdb {
 
@@ -46,7 +47,7 @@ private:
 
 };
 
-class SIDModel : public SID, public ProcedureOptions
+class SIDModel : public SID, public ProcedureOptions, public lgr::Logger
 {
 public:
     SIDModel(const std::string &id) : ProcedureOptions(id), sidID(id) { }
@@ -60,7 +61,7 @@ private:
     std::string const sidID;
 };
 
-class STARModel : public STAR, public ProcedureOptions
+class STARModel : public STAR, public ProcedureOptions, public lgr::Logger
 {
 public:
     STARModel(const std::string &id) : ProcedureOptions(id), starID(id) { }
@@ -74,7 +75,7 @@ private:
     std::string const starID;
 };
 
-class ApproachModel : public Approach, public ProcedureOptions
+class ApproachModel : public Approach, public ProcedureOptions, public lgr::Logger
 {
 public:
     ApproachModel(const std::string &id) : ProcedureOptions(id), approachID(id) { }

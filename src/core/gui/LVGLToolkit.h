@@ -20,10 +20,12 @@
 #include <memory>
 #include "UiDriver.h"
 #include "gui/widgets/Screen.h"
+#include "Logger.h"
 
 namespace avitab {
 
-class LVGLToolkit {
+class LVGLToolkit : public lgr::Logger
+{
 public:
     LVGLToolkit(std::shared_ptr<UiDriverBase> drv);
     ~LVGLToolkit();

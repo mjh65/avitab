@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include <curl/curl.h>
 #undef MessageBox
+#include "Logger.h"
 
 namespace apis {
 
@@ -41,7 +42,8 @@ private:
     int status = 0;
 };
 
-class RESTClient {
+class RESTClient : public lgr::Logger
+{
 public:
     void setVerbose(bool verbose);
     void setReferrer(const std::string &ref);

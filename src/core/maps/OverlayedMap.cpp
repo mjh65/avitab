@@ -388,7 +388,7 @@ void OverlayedMap::drawNavWorldOverlays() {
     // Find out what is the likely maximum density of the area being shown, and use this value
     // to configure filters for the node search and graphic/text drawing styles.
     maxNodeDensity = navWorld->maxDensity(densityMin, densityMax);
-    LOG_INFO(DBG_OVERLAYS,"Estimating %d nodes in (%0.2f,%0.2f) -> (%0.2f,%0.2f)",
+    LOGD("Estimating %d nodes in (%0.2f,%0.2f) -> (%0.2f,%0.2f)",
                     maxNodeDensity, densityMin.lonDegrees(), densityMin.latDegrees(),
                     densityMax.lonDegrees(), densityMax.latDegrees());
     if (maxNodeDensity > MAX_VISIT_OBJECTS_IN_FRAME) {
@@ -501,7 +501,7 @@ void OverlayedMap::drawNavWorldOverlays() {
         highlights[i].highlight();
     }
 
-    LOG_INFO(DBG_OVERLAYS, "zoom = %2d, nm/pix = %0.3f, mapWidth = %0.1f nm, maxNodes = %d, actual = %d (%d/%d from cache)",
+    LOGD("zoom = %2d, nm/pix = %0.3f, mapWidth = %0.1f nm, maxNodes = %d, actual = %d (%d/%d from cache)",
         stitcher->getZoomLevel(), mapScaleNMperPixel, mapWidthNM, maxNodeDensity, nodes->size(), reusedOverlays, overlayNodeCache->size());
 
     // Keep this frame's overlays for next time. The previous cache will be disposed of and
@@ -531,7 +531,7 @@ void OverlayedMap::drawScale() {
     } else if ((rangeToShow * 2) < maxRange) {
         rangeToShow *= 2;
     }
-    LOG_INFO(DBG_OVERLAYS, "zoom = %d, %f%s/pixel, maxRange = %f%s, step = %f%s, show = %f%s",
+    LOGD("zoom = %d, %f%s/pixel, maxRange = %f%s, step = %f%s, show = %f%s",
         stitcher->getZoomLevel(),  perPixel, units.c_str(),  maxRange, units.c_str(),
         step, units.c_str(),  rangeToShow, units.c_str());
     int x = 5;
@@ -713,7 +713,7 @@ void OverlayedMap::fetchMagneticVariations(const NavNodeToOverlayMap &nodes) {
         // e.g. the sim driver is stopped, leave the values unknown and retry on the next redraw
         static bool logged = false;
         if (!logged) {
-            LOG_ERROR("Couldn't get magnetic variations: %s", e.what());
+            LOGE("Couldn't get magnetic variations: %s", e.what());
             logged = true;
         }
     }

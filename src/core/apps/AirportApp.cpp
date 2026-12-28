@@ -530,7 +530,7 @@ void AirportApp::onChartsLoaded(std::shared_ptr<Page> page, const apis::ChartSer
                         tab.label->setVisible(true);
                     } catch (...) {
                         // but we can silently discard it since the user closed the page and thus lost interest
-                        logger::info("Ignoring exception since the page was closed: %s", e.what());
+                        LOGI("Ignoring exception since the page was closed: %s", e.what());
                     }
                 }
             });
@@ -612,7 +612,7 @@ void AirportApp::onChartLoaded(std::shared_ptr<Page> page) {
         }
         tab.label->setVisible(false);
     } catch (const std::exception &e) {
-        logger::warn("Couldn't load chart: %s", e.what());
+        LOGW("Couldn't load chart: %s", e.what());
         tab.label->setText(e.what());
     }
 

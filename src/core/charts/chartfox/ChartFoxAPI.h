@@ -30,10 +30,12 @@
 #include "charts/APICall.h"
 #include "ChartFoxOAuth2Client.h"
 #include "ChartFoxChart.h"
+#include "Logger.h"
 
 namespace chartfox {
 
-class ChartFoxAPI {
+class ChartFoxAPI : public lgr::Logger
+{
 public:
     static bool isSupported();
 

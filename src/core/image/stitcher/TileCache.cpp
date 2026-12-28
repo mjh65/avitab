@@ -116,7 +116,7 @@ bool TileCache::hasWork() {
 void TileCache::loadLoop() {
     crash::ThreadCookie crashCookie;
 
-    logger::verbose("TileCache spawned thread %d", std::this_thread::get_id());
+    LOGD("TileCache spawned thread %d", std::this_thread::get_id());
     while (keepAlive) {
         TileCoords coords;
         bool coordsValid = false;
@@ -152,7 +152,7 @@ void TileCache::loadLoop() {
 
         flushCache();
     }
-    logger::verbose("TileCache ending thread %d", std::this_thread::get_id());
+    LOGD("TileCache ending thread %d", std::this_thread::get_id());
 }
 
 void TileCache::loadAndCacheTile(int page, int x, int y, int zoom) {
@@ -165,7 +165,7 @@ void TileCache::loadAndCacheTile(int page, int x, int y, int zoom) {
         return;
     } catch (const std::exception &e) {
         // some error
-        logger::verbose("Marking tile %d/%d/%d as error: %s", zoom, x, y, e.what());
+        LOGD("Marking tile %d/%d/%d as error: %s", zoom, x, y, e.what());
         errorSet.insert(TileCoords(page, x, y, zoom));
         return;
     }

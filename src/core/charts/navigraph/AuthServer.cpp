@@ -55,7 +55,7 @@ int AuthServer::start() {
         serverThread.reset();
     }
 
-    logger::verbose("Starting auth server");
+    LOGD("Starting auth server");
     srvSock = socket(AF_INET, SOCK_STREAM, 0);
     if (srvSock < 0) {
         throw std::runtime_error("Couldn't create server socket");
@@ -113,7 +113,7 @@ void AuthServer::loop() {
         }
 
         if (FD_ISSET(srvSock, &readSet)) {
-            logger::verbose("Accepting auth client");
+            LOGD("Accepting auth client");
             int clientSock = accept(srvSock, (sockaddr *) &clientAddr, &clientLen);
             handleClient(clientSock);
 #ifdef _MSC_VER
@@ -125,7 +125,7 @@ void AuthServer::loop() {
         }
     }
     close(srvSock);
-    logger::verbose("Shutdown auth server");
+    LOGD("Shutdown auth server");
 }
 
 void AuthServer::handleClient(int client) {

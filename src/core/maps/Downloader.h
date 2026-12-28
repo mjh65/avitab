@@ -22,10 +22,12 @@
 #include <cstdint>
 #include <string>
 #include <curl/curl.h>
+#include "Logger.h"
 
 namespace maps {
 
-class Downloader {
+class Downloader : public lgr::Logger
+{
 public:
     Downloader();
     void setHideURLs(bool hide);

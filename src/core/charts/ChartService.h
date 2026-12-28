@@ -27,10 +27,12 @@
 #include "charts/chartfox/ChartFoxAPI.h"
 #include "charts/Crypto.h"
 #include "maps/Downloader.h"
+#include "Logger.h"
 
 namespace apis {
 
-class ChartService {
+class ChartService : public lgr::Logger
+{
 public:
     using ChartList = std::vector<std::shared_ptr<Chart>>;
 

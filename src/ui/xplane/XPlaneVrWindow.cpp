@@ -28,11 +28,11 @@ XPlaneVrWindow::XPlaneVrWindow(XPlaneUiSharedData &data)
     winCheckTimer(0),
     deferReposition(false)
 {
-    logger::info("XPlaneVrWindow::XPlaneVrWindow()");
+    LOGI("XPlaneVrWindow::XPlaneVrWindow()");
 }
 
 void XPlaneVrWindow::create() {
-    //logger::verbose("XPlaneVrWindow::create() wh=%lx", winHandle);
+    //LOGD("XPlaneVrWindow::create() wh=%lx", winHandle);
     assert(!winHandle);
     if (winHandle) return;
 
@@ -74,7 +74,7 @@ void XPlaneVrWindow::create() {
 }
 
 void XPlaneVrWindow::destroy() {
-    //logger::verbose("XPlaneVrWindow::destroy() wh=%lx", winHandle);
+    //LOGD("XPlaneVrWindow::destroy() wh=%lx", winHandle);
     if (!winHandle) return;
 
     XPLMDestroyWindow(winHandle);
@@ -82,7 +82,7 @@ void XPlaneVrWindow::destroy() {
 }
 
 void XPlaneVrWindow::reposition() {
-    //logger::verbose("XPlaneVrWindow::reposition() wh=%lx", winHandle);
+    //LOGD("XPlaneVrWindow::reposition() wh=%lx", winHandle);
     if (winHandle) {
         destroy();
     }

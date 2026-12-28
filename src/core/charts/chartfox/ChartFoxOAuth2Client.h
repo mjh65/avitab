@@ -26,6 +26,7 @@
 #include "charts/Crypto.h"
 #include "charts/RESTClient.h"
 #include "ChartFoxAuthServer.h"
+#include "Logger.h"
 
 namespace chartfox {
 
@@ -34,7 +35,8 @@ public:
     const char *what() const noexcept override;
 };
 
-class ChartFoxOAuth2Client {
+class ChartFoxOAuth2Client : public lgr::Logger
+{
 public:
     using AuthCallback = std::function<void()>;
 

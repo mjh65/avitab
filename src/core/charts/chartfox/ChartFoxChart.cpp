@@ -46,7 +46,7 @@ ChartFoxChart::ChartFoxChart(const nlohmann::json &json, int icode) {
         case 6:  category = apis::ChartCategory::APP; break;
         case 7:  category = apis::ChartCategory::APP; break;
         case 99: category = apis::ChartCategory::OTHER; break;
-        default: logger::error("UNKNOWN CATEGORY ID: %d", catNum);
+        default: LOGE("UNKNOWN CATEGORY ID: %d", catNum);
     }
 }
 

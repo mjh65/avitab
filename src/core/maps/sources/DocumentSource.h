@@ -25,10 +25,12 @@
 #include "image/Rasterizer.h"
 #include "charts/Crypto.h"
 #include "charts/ChartService.h"
+#include "Logger.h"
 
 namespace maps {
 
-class DocumentSource: public img::TileSource {
+class DocumentSource : public lgr::Logger, public img::TileSource
+{
 public:
     DocumentSource(const std::filesystem::path& file);
     DocumentSource(const std::vector<uint8_t> &data, const std::string type);

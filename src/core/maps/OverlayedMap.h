@@ -28,12 +28,14 @@
 #include "OverlayedNode.h"
 #include "OverlayedRoute.h"
 #include "OverlayHighlight.h"
+#include "Logger.h"
 
 namespace maps {
 
 class AircraftIcons;
 
-class OverlayedMap : public IOverlayHelper {
+class OverlayedMap : public IOverlayHelper, public lgr::Logger
+{
 public:
     using OverlaysDrawnCallback = std::function<void(void)>;
     using GetRouteCallback = std::function<std::shared_ptr<navdb::Route>(void)>;

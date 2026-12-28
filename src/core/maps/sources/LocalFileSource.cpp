@@ -32,7 +32,7 @@ LocalFileSource::LocalFileSource(const std::filesystem::path& file, std::shared_
     try {
         findAndLoadCalibration();
     } catch (const std::exception &e) {
-        logger::info("No calibration: %s", e.what());
+        LOGI("No calibration: %s", e.what());
     }
 }
 LocalFileSource::LocalFileSource(const std::filesystem::path& file, std::string calibrationMetadata)
@@ -66,7 +66,7 @@ void LocalFileSource::attachCalibration3Point(double x, double y, double lat, do
     try {
         storeCalibration();
     } catch (const std::exception &e) {
-        logger::warn("Couldn't store calibration: %s", e.what());
+        LOGW("Couldn't store calibration: %s", e.what());
     }
 }
 
@@ -76,7 +76,7 @@ void LocalFileSource::attachCalibration3Angle(double angle)
     try {
         storeCalibration();
     } catch (const std::exception &e) {
-        logger::warn("Couldn't store calibration: %s", e.what());
+        LOGW("Couldn't store calibration: %s", e.what());
     }
 }
 
@@ -86,7 +86,7 @@ void LocalFileSource::findAndLoadCalibration() {
     std::ifstream jsonFile(calFileName);
 
     if (jsonFile.good()) {
-        logger::info("Loaded co-located json calibration file for %s", utf8FileName.string().c_str());
+        LOGI("Loaded co-located json calibration file for %s", utf8FileName.string().c_str());
         std::string jsonStr((std::istreambuf_iterator<char>(jsonFile)),
                              std::istreambuf_iterator<char>());
         calibration.fromJsonString(jsonStr, rasterizer.getAspectRatio(0));
@@ -95,7 +95,7 @@ void LocalFileSource::findAndLoadCalibration() {
         auto kmlFileName = makeCalibrationMetafileName("kml");
         std::ifstream kmlFile(kmlFileName);
         if (kmlFile.good()) {
-            logger::info("Loaded co-located kml calibration file for %s", utf8FileName.string().c_str());
+            LOGI("Loaded co-located kml calibration file for %s", utf8FileName.string().c_str());
             std::string kmlStr((std::istreambuf_iterator<char>(kmlFile)),
                                 std::istreambuf_iterator<char>());
             calibration.fromKmlString(kmlStr);
@@ -108,10 +108,10 @@ void LocalFileSource::findAndLoadCalibration() {
             }
             std::string calibrationMetadata = chartService->getCalibrationMetadataForFile(utf8FileName);
             if (calibrationMetadata != "") {
-                logger::info("Loaded hash-mapped json calibration file for %s", utf8FileName.string().c_str());
+                LOGI("Loaded hash-mapped json calibration file for %s", utf8FileName.string().c_str());
                 calibration.fromJsonString(calibrationMetadata, rasterizer.getAspectRatio(0));
             } else {
-                logger::warn("No json or kml calibration file for %s", utf8FileName.string().c_str());
+                LOGW("No json or kml calibration file for %s", utf8FileName.string().c_str());
                 return;
             }
         }
@@ -132,7 +132,7 @@ void LocalFileSource::storeCalibration() {
         std::ofstream jsonFile(calFileName);
         jsonFile << calibration.toString();
     } catch (const std::exception &e) {
-        logger::warn("Couldn't store calibration: %s", e.what());
+        LOGW("Couldn't store calibration: %s", e.what());
     }
 }
 

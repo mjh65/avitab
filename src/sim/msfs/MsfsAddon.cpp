@@ -33,7 +33,7 @@ int main() {
 
         logger::setStdOut(true);
         logger::init(simDriver->getDataRootPath());
-        logger::verbose("Main thread has id %d", std::this_thread::get_id());
+        LOGD("Main thread has id %d", std::this_thread::get_id());
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
         auto settings = std::make_shared<avitab::Settings>(fname);
@@ -71,10 +71,10 @@ int main() {
         uiDriver.reset();
         simDriver.reset();
     } catch (const std::exception &e) {
-        logger::error("Exception: %s", e.what());
+        LOGE("Exception: %s", e.what());
     }
 
-    logger::verbose("Quitting main");
+    LOGD("Quitting main");
 
     crash::unregisterHandler();
 

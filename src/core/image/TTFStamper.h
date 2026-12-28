@@ -22,10 +22,12 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include "Image.h"
+#include "Logger.h"
 
 namespace img {
 
-class TTFStamper {
+class TTFStamper : public lgr::Logger
+{
 public:
     TTFStamper(const std::filesystem::path &fontName);
     void setSize(float size);

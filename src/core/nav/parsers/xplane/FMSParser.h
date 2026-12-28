@@ -20,6 +20,7 @@
 #include <string>
 #include <functional>
 #include "../BaseParser.h"
+#include "Logger.h"
 
 namespace xdata {
 
@@ -55,7 +56,8 @@ struct FlightPlanNodeData {
     double lon = std::numeric_limits<double>::quiet_NaN();
 };
 
-class FMSParser {
+class FMSParser : public lgr::Logger
+{
 public:
     using Acceptor = std::function<void(const FlightPlanNodeData &)>;
 

@@ -8,6 +8,7 @@
 #include <thread>
 #include <atomic>
 #include "Navigation.h"
+#include "Logger.h"
 
 namespace navdb {
 
@@ -28,7 +29,7 @@ public:
 // one of these is created at startup to provide a nav database, and if necessary
 // build an updated one to replace it.
 
-class NavDbManager
+class NavDbManager : public lgr::Logger
 {
 public:
     NavDbManager(const std::filesystem::path & xplaneDataRoot, const std::filesystem::path & msfsDataRoot,

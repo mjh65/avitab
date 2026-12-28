@@ -83,7 +83,7 @@ NavigraphAPI::ChartsList NavigraphAPI::getChartsFor(const std::string& icao) {
             charts.insert(std::make_pair(icao, chart));
         }
     } catch (const std::exception &e) {
-        logger::warn("Error fetching charts: %s", e.what());
+        LOGW("Error fetching charts: %s", e.what());
     }
 
     return res;
@@ -198,7 +198,7 @@ std::unique_ptr<img::Image> NavigraphAPI::getChartImageFromURL(const std::string
     std::vector<uint8_t> pngData = oidc->getBinary(signedUrl);
     auto img = std::make_unique<img::Image>();
     img->loadEncodedData(pngData, false);
-    logger::verbose("Chart decoded, %dx%d px", img->getWidth(), img->getHeight());
+    LOGD("Chart decoded, %dx%d px", img->getWidth(), img->getHeight());
     if (img->getWidth()  == 0 || img->getHeight() == 0) {
         throw std::runtime_error("Invalid chart image");
     }

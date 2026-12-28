@@ -25,6 +25,7 @@
 #include <functional>
 #include "Navigation.h"
 #include "WorldGeometry.h"
+#include "Logger.h"
 
 namespace navdb {
 
@@ -36,7 +37,7 @@ class SIDModel;
 class STARModel;
 class ApproachModel;
 
-class AirportModel : public Airport
+class AirportModel : public Airport, public lgr::Logger
 {
 public:
     AirportModel(const std::string &id) : ident(id), displayID(id) { }

@@ -19,6 +19,7 @@
 
 #include <memory>
 #include <filesystem>
+#include "Logger.h"
 
 namespace navdb {
 class InMemoryNavDb;
@@ -30,7 +31,8 @@ namespace xdata {
 class AirportData;
 class XplaneNavDataLoader;
 
-class AirportLoader {
+class AirportLoader : public lgr::Logger
+{
 public:
     AirportLoader(XplaneNavDataLoader* mgr);
     void load(const std::filesystem::path &file) const;

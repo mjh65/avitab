@@ -35,7 +35,7 @@ DocumentSource::DocumentSource(const std::vector<uint8_t> &data, const std::stri
 
 void DocumentSource::loadProvidedCalibrationMetadata(std::string calibrationMetadata) {
     if ((calibrationMetadata == "") || (calibrationMetadata == "[]")) {
-        logger::warn("No calibration metadata");
+        LOGW("No calibration metadata");
     } else {
         calibration.fromJsonString(calibrationMetadata, rasterizer.getAspectRatio(0));
         rotateAngle = calibration.getPreRotate();

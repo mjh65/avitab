@@ -102,9 +102,9 @@ std::shared_ptr<img::TileSource> NavigraphChart::createTileSource(bool nightMode
             src->attachCalibration2(geoRef.x2 * w, geoRef.y2 * h, geoRef.lat2, geoRef.lon2, 0);
             src->attachCalibration3Angle(0);
         } catch (const std::exception &e) {
-            logger::verbose("Invalid geo reference for chart: %s", e.what());
+            LOGD("Invalid geo reference for chart: %s", e.what());
         }
-        logger::verbose("Attached geo-reference to chart");
+        LOGD("Attached geo-reference to chart");
     }
 
     return src;

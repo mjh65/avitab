@@ -23,7 +23,8 @@
 
 namespace maps {
 
-class LocalFileSource: public DocumentSource {
+class LocalFileSource : public DocumentSource
+{
 public:
     LocalFileSource(const std::filesystem::path& file, std::string calibrationMetadata);
     LocalFileSource(const std::filesystem::path& file, std::shared_ptr<apis::ChartService> chartService);

@@ -20,11 +20,13 @@
 #include <vector>
 #include <string>
 #include <regex>
+#include "Logger.h"
 #include "platform/Platform.h"
 
 namespace avitab {
 
-class FilesystemBrowser {
+class FilesystemBrowser : public lgr::Logger
+{
 public:
     FilesystemBrowser(const std::filesystem::path & start);
 

@@ -19,10 +19,12 @@
 
 #include <functional>
 #include <lvgl.h>
+#include "Logger.h"
 
 namespace avitab {
 
-class Timer {
+class Timer : public lgr::Logger
+{
 public:
     // returns true if it wants to run again
     using TimerFunc = std::function<bool()>;

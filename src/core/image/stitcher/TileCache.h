@@ -29,10 +29,12 @@
 #include <tuple>
 #include <chrono>
 #include "TileSource.h"
+#include "Logger.h"
 
 namespace img {
 
-class TileCache {
+class TileCache : public lgr::Logger
+{
 public:
     TileCache(std::shared_ptr<TileSource> source);
     void setCacheDirectory(const std::filesystem::path &utf8Path);

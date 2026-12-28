@@ -32,7 +32,7 @@ ChartService::ChartService(const std::filesystem::path &programPath, const std::
         navigraph = std::make_shared<navigraph::NavigraphAPI>(programPath / "Navigraph");
         useNavigraph = true;
     } catch (...) {
-        logger::error("Exception thrown during Navigraph service construction");
+        LOGE("Exception thrown during Navigraph service construction");
     }
 
     if (chartfox::ChartFoxAPI::isSupported()) {
@@ -40,7 +40,7 @@ ChartService::ChartService(const std::filesystem::path &programPath, const std::
             chartFox = std::make_shared<chartfox::ChartFoxAPI>(programPath / "ChartFox");
             useChartFox = chartFox->isAuthenticated();
         } catch (...) {
-            logger::error("Exception thrown during ChartFox service construction");
+            LOGE("Exception thrown during ChartFox service construction");
         }
     }
     localFile= std::make_shared<localfile::LocalFileAPI>(programPath / "charts");
@@ -50,15 +50,15 @@ ChartService::ChartService(const std::filesystem::path &programPath, const std::
         try {
             loadTeamAvitabGeorefs(calibrationPath, remote_georefs_url);
         } catch (...) {
-            logger::warn("Unable to download georefs from %s", remote_georefs_url.c_str());
+            LOGW("Unable to download georefs from %s", remote_georefs_url.c_str());
         }
     }
 
     if (std::filesystem::exists(calibrationPath)) {
         scanJsonFiles(calibrationPath);
-        logger::info("Found %d calibration files", jsonFileHashes.size());
+        LOGI("Found %d calibration files", jsonFileHashes.size());
     } else {
-        logger::info("Calibration folder does not exist: %s", calibrationPath.string().c_str());
+        LOGI("Calibration folder does not exist: %s", calibrationPath.string().c_str());
     }
 
     // Keep this last: a failed constructor does not run our destructor, so a
@@ -69,24 +69,24 @@ ChartService::ChartService(const std::filesystem::path &programPath, const std::
 
 std::vector<uint8_t> ChartService::downloadGeorefZip(const std::string &remote_georefs_url) {
     if (remote_georefs_url.empty()) {
-        logger::info("remote_georefs_url empty, not downloading TeamAvitab georefs");
+        LOGI("remote_georefs_url empty, not downloading TeamAvitab georefs");
         return {};
     }
 
     bool cancelToken = false;
     auto zipBlob = downloader.download(remote_georefs_url, cancelToken);
     if (zipBlob.empty()) {
-        logger::error("Downloaded zip blob is empty or download failed for TeamAvitabGeorefs.");
+        LOGE("Downloaded zip blob is empty or download failed for TeamAvitabGeorefs.");
         return {};
     }
 
     constexpr size_t MAX_ALLOWED_ZIP_SIZE = 16 * 1024 * 1024; 
     if (zipBlob.size() > MAX_ALLOWED_ZIP_SIZE) {
-        logger::error("Downloaded zip blob exceeds maximum allowed safety size (%d bytes).", zipBlob.size());
+        LOGE("Downloaded zip blob exceeds maximum allowed safety size (%d bytes).", zipBlob.size());
         return {};
     }
 
-    logger::info("Downloaded TeamAvitab georef data %d bytes", zipBlob.size());
+    LOGI("Downloaded TeamAvitab georef data %d bytes", zipBlob.size());
     return zipBlob;
 }
 
@@ -95,7 +95,7 @@ bool ChartService::prepareCalibrationDirectory(const std::filesystem::path &cali
     if (!std::filesystem::exists(calibrationPath)) {
         std::filesystem::create_directories(calibrationPath, e);
         if (e) {
-            logger::error("Failed to create calibration directory: %s", e.message().c_str());
+            LOGE("Failed to create calibration directory: %s", e.message().c_str());
             return false;
         }
     }
@@ -105,13 +105,13 @@ bool ChartService::prepareCalibrationDirectory(const std::filesystem::path &cali
 bool ChartService::writeZipBlobToFile(const std::filesystem::path &zipPath, const std::vector<uint8_t> &zipBlob) {
     std::ofstream stream(zipPath, std::ios::out | std::ios::binary);
     if (!stream.is_open()) {
-        logger::error("Failed to open file for writing: %s", zipPath.string().c_str());
+        LOGE("Failed to open file for writing: %s", zipPath.string().c_str());
         return false;
     }
 
     stream.write(reinterpret_cast<const char *>(zipBlob.data()), zipBlob.size());
     if (stream.bad() || !stream.good()) {
-        logger::error("Error occurred while writing to file: %s", zipPath.string().c_str());
+        LOGE("Error occurred while writing to file: %s", zipPath.string().c_str());
         stream.close();
         std::error_code e;
         std::filesystem::remove(zipPath, e); // Clean up the corrupted/partial file
@@ -126,10 +126,10 @@ void ChartService::extractGeorefZip(const std::filesystem::path &zipPath, const 
         std::filesystem::remove_all(zipPath);
         std::filesystem::remove_all(zipExtractPath);
     } catch (...) {
-        logger::warn("Unable to remove existing directories");
+        LOGW("Unable to remove existing directories");
     }
 
-    logger::info("Extracting into %s", zipExtractPath.string().c_str());
+    LOGI("Extracting into %s", zipExtractPath.string().c_str());
     std::error_code e;
     std::filesystem::create_directories(zipPath.parent_path(), e);
 }
@@ -138,9 +138,9 @@ void ChartService::unzipGeorefData(const std::filesystem::path &zipPath, const s
     try {
         unzip::unzip_file(zipPath.string().c_str(), zipExtractPath.string().c_str());
     } catch (const std::exception &e) {
-        logger::error("Failed to unzip georef data: %s", e.what());
+        LOGE("Failed to unzip georef data: %s", e.what());
     } catch (...) {
-        logger::error("Unknown error occurred during unzip execution.");
+        LOGE("Unknown error occurred during unzip execution.");
     }
 }
 
@@ -149,7 +149,7 @@ void ChartService::loadTeamAvitabGeorefs(const std::filesystem::path &calibratio
         std::error_code e;
         std::filesystem::remove_all(calibrationPath / "TeamAvitabGeorefs", e);
         std::filesystem::remove(calibrationPath / "TeamAvitabGeorefs.zip", e);
-        logger::info("remote_georefs_url empty, ensure TeamAvitabGeorefs files removed");
+        LOGI("remote_georefs_url empty, ensure TeamAvitabGeorefs files removed");
     }
 
     auto zipBlob = downloadGeorefZip(remote_georefs_url);
@@ -162,7 +162,7 @@ void ChartService::loadTeamAvitabGeorefs(const std::filesystem::path &calibratio
     std::string remoteHash = crypto.sha256String(zipBlob);
 
     if (std::filesystem::exists(zipPath) && (crypto.getFileSha256(zipPath) == remoteHash)) {
-        logger::info("Local and remote TeamAvitab georef zips same, no update required");
+        LOGI("Local and remote TeamAvitab georef zips same, no update required");
         return;
     }
 
@@ -315,7 +315,7 @@ void ChartService::workLoop() {
             try {
                 call->exec();
             } catch (const std::exception &e) {
-                logger::warn("Oof! Uncaught exception in charts API: %s", e.what());
+                LOGW("Oof! Uncaught exception in charts API: %s", e.what());
             }
         }
     }
@@ -353,14 +353,14 @@ void ChartService::scanJsonFiles(std::filesystem::path dir) {
                 auto json = nlohmann::json::parse(jsonStr);
                 hash = json.value("/calibration/hash"_json_pointer, "");
             } catch (const nlohmann::json::exception &e) {
-                logger::warn("Ignoring invalid calibration file '%s': %s", fullPath.string().c_str(), e.what());
+                LOGW("Ignoring invalid calibration file '%s': %s", fullPath.string().c_str(), e.what());
                 continue;
             }
             if (hash.length() == 64) {
                 if (jsonFileHashes.count(hash) == 1) {
-                    LOG_INFO(0, "Duplicate hash %s", hash.c_str());
-                    LOG_INFO(0, " %s", fullPath.c_str());
-                    LOG_INFO(0, " %s", jsonFileHashes[hash].c_str());
+                    LOGD("Duplicate hash %s", hash.c_str());
+                    LOGD(" %s", fullPath.c_str());
+                    LOGD(" %s", jsonFileHashes[hash].c_str());
                 }
                 jsonFileHashes[hash] = fullPath;
             }
@@ -380,15 +380,15 @@ std::string ChartService::getCalibrationMetadataForHash(std::string hash) const 
         if (hashedJsonFile.good()) {
             std::string jsonStr((std::istreambuf_iterator<char>(hashedJsonFile)),
                                  std::istreambuf_iterator<char>());
-            logger::info("Found hash-matched calibration file");
-            logger::info(" at '%s'", calibrationFilename.string().c_str());
-            logger::info(" with sha256 %s", hash.c_str());
+            LOGI("Found hash-matched calibration file");
+            LOGI(" at '%s'", calibrationFilename.string().c_str());
+            LOGI(" with sha256 %s", hash.c_str());
             return jsonStr;
         }
     }
 
-    logger::info("No hash-matched calibration file for sha256");
-    logger::info(" %s", hash.c_str());
+    LOGI("No hash-matched calibration file for sha256");
+    LOGI(" %s", hash.c_str());
     return "";
 }
 

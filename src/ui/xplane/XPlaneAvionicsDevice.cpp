@@ -67,7 +67,7 @@ void XPlaneAvionicsDevice::onPlaneLoad(const nlohmann::json &cfg) {
     // will continue to use its callbacks. this typically only happens if the Avitab
     // plugin is disabled by another plugin, which is an unusual corner case.
     if (isActive()) {
-        logger::info("Avionics device in use: ignoring change in configuration");
+        LOGI("Avionics device in use: ignoring change in configuration");
         return;
     }
 
@@ -94,13 +94,13 @@ bool XPlaneAvionicsDevice::isActive() const {
 
 void XPlaneAvionicsDevice::create(bool forcePowered) {
     if (!xplmCreateAvionics || !xplmDestroyAvionics) {
-        logger::info("Avionics devices not supported: X-Plane 12.4.1 or later is required.");
+        LOGI("Avionics devices not supported: X-Plane 12.4.1 or later is required.");
         return;
     }
 
     destroy();
 
-    logger::info("Creating avionics device '%s'", deviceId.c_str());
+    LOGI("Creating avionics device '%s'", deviceId.c_str());
 
     XPLMCreateAvionics_t params;
     params.structSize = sizeof(params);
@@ -147,7 +147,7 @@ void XPlaneAvionicsDevice::create(bool forcePowered) {
     deviceHandle = xplmCreateAvionics(&params);
     if (!deviceHandle) {
         // don't throw out of an X-Plane callback; carry on in window-only mode
-        logger::error("Couldn't create avionics device - window only mode");
+        LOGE("Couldn't create avionics device - window only mode");
         return;
     }
 
@@ -158,7 +158,7 @@ void XPlaneAvionicsDevice::create(bool forcePowered) {
 
 void XPlaneAvionicsDevice::destroy() {
     if (deviceHandle && xplmDestroyAvionics) {
-        logger::info("Removing avionics device");
+        LOGI("Removing avionics device");
         xplmDestroyAvionics(deviceHandle);
     }
     deviceHandle = nullptr;

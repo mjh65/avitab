@@ -25,6 +25,7 @@
 #include <mutex>
 #include <atomic>
 #include <functional>
+#include "Logger.h"
 
 namespace avitab {
 
@@ -44,7 +45,8 @@ class AviTabCore;
 // using the mouse, scroll wheel, keyboard and a displayed image.
 // Implementations are specialised for X-Plane, MSFS and a GLFW desktop application.
 
-class UiDriverBase {
+class UiDriverBase : public lgr::Logger
+{
 public:
     static const int INITIAL_WIDTH = 800;
     static const int INITIAL_HEIGHT = 480;

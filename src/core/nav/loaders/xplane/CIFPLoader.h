@@ -20,6 +20,7 @@
 #include <memory>
 #include "Navigation.h"
 #include "nav/parsers/xplane/CIFPParser.h"
+#include "Logger.h"
 
 namespace navdb {
 class InMemoryNavDb;
@@ -33,7 +34,8 @@ namespace xdata {
 
 class XplaneNavDataLoader;
 
-class CIFPLoader {
+class CIFPLoader : public lgr::Logger
+{
 public:
     CIFPLoader(XplaneNavDataLoader * mgr);
     void load(std::shared_ptr<navdb::AirportModel> airport, const std::filesystem::path &file);

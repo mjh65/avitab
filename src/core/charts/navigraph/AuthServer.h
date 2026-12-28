@@ -23,10 +23,12 @@
 #include <string>
 #include <map>
 #include <functional>
+#include "Logger.h"
 
 namespace navigraph {
 
-class AuthServer {
+class AuthServer : public lgr::Logger
+{
 public:
     using AuthCallback = std::function<void(const std::map<std::string, std::string> &)>;
 

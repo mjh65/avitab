@@ -64,9 +64,9 @@ std::string RESTClient::get(const std::string& url, bool &cancel) {
 std::vector<uint8_t> RESTClient::getBinary(const std::string& url, bool& cancel) {
     auto it = url.find('?');
     if (it != std::string::npos) {
-        LOG_VERBOSE(verbose, "GET '%s'", url.substr(0, it).c_str());
+        LOGD("GET '%s'", url.substr(0, it).c_str());
     } else {
-        LOG_VERBOSE(verbose, "GET '%s'", url.c_str());
+        LOGD("GET '%s'", url.c_str());
     }
     contentType.clear();
 
@@ -97,11 +97,11 @@ std::vector<uint8_t> RESTClient::getBinary(const std::string& url, bool& cancel)
     if (code != CURLE_OK) {
         if (code == CURLE_ABORTED_BY_CALLBACK) {
             curl_easy_cleanup(curl);
-            logger::info("HTTP request: Cancelled");
+            LOGI("HTTP request: Cancelled");
             throw std::out_of_range("Cancelled");
         } else {
             curl_easy_cleanup(curl);
-            logger::warn("HTTP request: Error %s", curl_easy_strerror(code));
+            LOGW("HTTP request: Error %s", curl_easy_strerror(code));
             throw std::runtime_error(std::string("GET_BIN error: ") + curl_easy_strerror(code));
         }
     }
@@ -110,7 +110,7 @@ std::vector<uint8_t> RESTClient::getBinary(const std::string& url, bool& cancel)
     curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &httpStatus);
     if (httpStatus != 200) {
         curl_easy_cleanup(curl);
-        logger::warn("HTTP request: Status %d", httpStatus);
+        LOGW("HTTP request: Status %d", httpStatus);
         throw HTTPException(httpStatus);
     }
 
@@ -120,13 +120,13 @@ std::vector<uint8_t> RESTClient::getBinary(const std::string& url, bool& cancel)
     }
 
     curl_easy_cleanup(curl);
-    LOG_VERBOSE(verbose, "HTTP request: Done, %d bytes", downloadBuf.size());
+    LOGD("HTTP request: Done, %d bytes", downloadBuf.size());
 
     return downloadBuf;
 }
 
 std::string RESTClient::post(const std::string& url, const std::map<std::string, std::string> fields, bool& cancel) {
-    LOG_VERBOSE(verbose, "POST '%s'", url.c_str());
+    LOGD("POST '%s'", url.c_str());
 
     std::string fieldStr = toPOSTString(fields);
 
@@ -220,7 +220,7 @@ std::map<std::string, std::string> RESTClient::getCookies() const {
 }
 
 std::string RESTClient::getRedirect(const std::string& url, bool& cancel) {
-    LOG_VERBOSE(verbose, "GET_REDIRECT '%s'", url.c_str());
+    LOGD("GET_REDIRECT '%s'", url.c_str());
 
     CURL *curl = createCURL(url, cancel);
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 0L);
@@ -252,9 +252,9 @@ std::string RESTClient::getRedirect(const std::string& url, bool& cancel) {
 long RESTClient::head(const std::string& url, bool& cancel) {
     auto it = url.find('?');
     if (it != std::string::npos) {
-        LOG_VERBOSE(verbose, "HEAD '%s'", url.substr(0, it).c_str());
+        LOGD("HEAD '%s'", url.substr(0, it).c_str());
     } else {
-        LOG_VERBOSE(verbose, "HEAD '%s'", url.c_str());
+        LOGD("HEAD '%s'", url.c_str());
     }
 
     CURL *curl = createCURL(url, cancel);

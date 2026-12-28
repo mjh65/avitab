@@ -21,6 +21,7 @@
 #include <functional>
 #include "BaseParser.h"
 #include "Navigation.h"
+#include "Logger.h"
 
 namespace navdb {
 
@@ -33,7 +34,8 @@ struct UserFixData {
     double longitude = std::numeric_limits<double>::quiet_NaN();
 };
 
-class UserFixParser {
+class UserFixParser : public lgr::Logger
+{
 public:
     using Acceptor = std::function<void(const UserFixData &)>;
 

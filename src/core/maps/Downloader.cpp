@@ -38,9 +38,9 @@ void Downloader::setHideURLs(bool hide) {
 
 std::vector<uint8_t> Downloader::download(const std::string& url, bool &cancel) {
     if (!hideURLs) {
-        logger::verbose("Downloading '%s'", url.c_str());
+        LOGD("Downloading '%s'", url.c_str());
     } else {
-        logger::verbose("Downloading...");
+        LOGD("Downloading...");
     }
 
     std::vector<uint8_t> downloadBuf;

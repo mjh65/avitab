@@ -32,9 +32,9 @@ int main() {
         // Using the heap so we can debug destructors with log messages
         auto simDriver = std::make_shared<MockSimDriver>();
 
-        logger::setStdOut(true);
-        logger::init(simDriver->getDataRootPath());
-        logger::verbose("Main thread has id %d", std::this_thread::get_id());
+        std::vector<const char *> filters = { "2F", "2F", "1F", "1F", "", "" };
+        lgr::configure(simDriver->getDataRootPath(), filters);
+        gLOGD("main", "Main thread has id %d", std::this_thread::get_id());
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
         auto settings = std::make_shared<avitab::Settings>(fname);
@@ -91,10 +91,10 @@ int main() {
         uiDriver.reset();
         simDriver.reset();
     } catch (const std::exception &e) {
-        logger::error("Exception: %s", e.what());
+        gLOGE("main", "Exception: %s", e.what());
     }
 
-    logger::verbose("Quitting main");
+    gLOGD("main", "Quitting main");
 
     crash::unregisterHandler();
 

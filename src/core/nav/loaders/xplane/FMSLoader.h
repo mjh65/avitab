@@ -21,6 +21,7 @@
 #include <filesystem>
 #include <filesystem>
 #include "Navigation.h"
+#include "Logger.h"
 
 namespace navdb {
 class Route;
@@ -30,7 +31,8 @@ namespace xdata {
 
 class FlightPlanNodeData;
 
-class FMSLoader {
+class FMSLoader : public lgr::Logger
+{
 public:
     FMSLoader(navdb::NavDatabase *navdb);
     std::shared_ptr<navdb::Route> load(const std::filesystem::path &fmsFilename);

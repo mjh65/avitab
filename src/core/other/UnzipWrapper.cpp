@@ -70,8 +70,8 @@ bool unzip::unzip_file(const std::filesystem::path & zip_path, const std::filesy
         std::filesystem::path out_path = abs_destination / entry_name;
         auto out_path_length = out_path.string().length();
         if (out_path_length >= 260) {
-            logger::warn("Destination path length (%d) is dangerously long:", out_path_length);
-            logger::warn("%s", out_path.string().c_str());
+            gLOGW("unzip","Destination path length (%d) is dangerously long:", out_path_length);
+            gLOGW("unzip","%s", out_path.string().c_str());
         }
 
         auto normal_path = std::filesystem::weakly_canonical(out_path, ec);

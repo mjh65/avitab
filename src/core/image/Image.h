@@ -23,6 +23,7 @@
 #include <filesystem>
 #include <string>
 #include <map>
+#include "Logger.h"
 
 namespace img {
 
@@ -48,7 +49,8 @@ enum class Align {
     RIGHT
 };
 
-class Image {
+class Image : public lgr::Logger
+{
 public:
     Image();
     Image(int width, int height, uint32_t color);

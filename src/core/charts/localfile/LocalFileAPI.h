@@ -21,10 +21,12 @@
 #include <vector>
 #include <regex>
 #include "LocalFileChart.h"
+#include "Logger.h"
 
 namespace localfile {
 
-class LocalFileAPI {
+class LocalFileAPI : public lgr::Logger
+{
 public:
     LocalFileAPI(const std::filesystem::path chartsPath);
     ~LocalFileAPI();

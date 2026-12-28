@@ -48,7 +48,7 @@ bool ChartFoxAPI::isAuthenticated() {
             return true;
         }
     } catch (const std::exception &e) {
-        logger::warn("ChartFox: isAuthenticated attempt failed: %s", e.what());
+        LOGW("ChartFox: isAuthenticated attempt failed: %s", e.what());
     }
     oauth->logout();
     return false;
@@ -115,7 +115,7 @@ ChartFoxAPI::ChartsList ChartFoxAPI::getChartsFor(const std::string& icao) {
                         charts.insert(std::make_pair(icao, chart));
                         ++code;
                     } catch (const std::exception &e) {
-                        logger::verbose("Ignoring chart: %s", e.what());
+                        LOGD("Ignoring chart: %s", e.what());
                     }
                 }
             }
@@ -126,7 +126,7 @@ ChartFoxAPI::ChartsList ChartFoxAPI::getChartsFor(const std::string& icao) {
             }
         }
     } catch (const std::exception &e) {
-        logger::warn("Error fetching charts for %s: %s", icao.c_str(), e.what());
+        LOGW("Error fetching charts for %s: %s", icao.c_str(), e.what());
     }
 #else
     // this version uses the non-grouped charts API
@@ -147,7 +147,7 @@ ChartFoxAPI::ChartsList ChartFoxAPI::getChartsFor(const std::string& icao) {
             }
         }
     } catch (const std::exception &e) {
-        logger::warn("Error fetching charts for %s: %s", icao.c_str(), e.what());
+        LOGW("Error fetching charts for %s: %s", icao.c_str(), e.what());
     }
 #endif
 
@@ -166,9 +166,9 @@ void ChartFoxAPI::loadChart(std::shared_ptr<ChartFoxChart> chart) {
             chartGeoref = nlohmann::to_string(respJson.at("georefs"));
             chart->setURL(chartUrl);
             chart->setCalibrationMetadata(chartGeoref);
-            logger::info("georefs=%s", chartGeoref.c_str());
+            LOGI("georefs=%s", chartGeoref.c_str());
         } catch (const std::exception &e) {
-            logger::warn("Unable to obtain URL for chart: %s, %s", chart->getICAO().c_str(), chart->getName().c_str());
+            LOGW("Unable to obtain URL for chart: %s, %s", chart->getICAO().c_str(), chart->getName().c_str());
             return;
         }
     }

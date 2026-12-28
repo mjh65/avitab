@@ -40,8 +40,8 @@ Settings::Settings(const std::filesystem::path & settingsFile)
     cleanUp();
     initMissing();
     
-	//logger::verbose("Preferences json %s:", filePath.string().c_str());
-	//logger::verbose("%s", database->dump(4).c_str());
+	//LOGD("Preferences json %s:", filePath.string().c_str());
+	//LOGD("%s", database->dump(4).c_str());
 	
     // Handle older json databases which have since been updated.
     // The version number is only changed if a setting has been moved, renamed, or removed.
@@ -124,7 +124,7 @@ void Settings::load() {
         std::ifstream fin(filePath);
         fin >> filedata;
     } catch (const std::exception &e) {
-        LOG_WARN("Could not load user settings from %s, using defaults", filePath.string().c_str());
+        LOGW("Could not load user settings from %s, using defaults", filePath.string().c_str());
     }
     for (const auto &i : filedata.items()) {
         (*database)[i.key()] = i.value();
@@ -176,7 +176,7 @@ void Settings::saveAll() {
         std::ofstream fout(filePath);
         fout << std::setw(4) << *database;
     } catch (const std::exception &e) {
-        LOG_ERROR("Could not save user settings to %s", filePath.string().c_str());
+        LOGE("Could not save user settings to %s", filePath.string().c_str());
     }
 }
 

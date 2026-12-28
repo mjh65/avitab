@@ -21,10 +21,12 @@
 #include "SimDriver.h"
 #include "gui/widgets/Container.h"
 #include "AppFunctions.h"
+#include "Logger.h"
 
 namespace avitab {
 
-class App {
+class App : public lgr::Logger
+{
 public:
     using ExitFunct = std::function<void()>;
     using FuncsPtr = AppFunctions *;

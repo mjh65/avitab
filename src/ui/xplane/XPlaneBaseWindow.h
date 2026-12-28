@@ -19,10 +19,12 @@
 
 #include <XPLM/XPLMDisplay.h>
 #include <mutex>
+#include "Logger.h"
 
 struct XPlaneUiSharedData;
 
-class XPlaneBaseWindow {
+class XPlaneBaseWindow : public lgr::Logger
+{
     // (mostly?) abstract class for XPlane floating windows - monitor (in-game and popped-out) and VR
 public:
     XPlaneBaseWindow(XPlaneUiSharedData & data);

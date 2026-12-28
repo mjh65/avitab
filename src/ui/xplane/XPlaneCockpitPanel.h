@@ -23,10 +23,11 @@
 #include <nlohmann/json_fwd.hpp>
 #include <filesystem>
 #include <memory>
+#include "Logger.h"
 
 struct XPlaneUiSharedData;
 
-class XPlaneCockpitPanel
+class XPlaneCockpitPanel : public lgr::Logger
 {
 public:
     XPlaneCockpitPanel(XPlaneUiSharedData & data);

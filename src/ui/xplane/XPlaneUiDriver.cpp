@@ -54,7 +54,7 @@ void XPlaneUiDriver::start(std::shared_ptr<avitab::Settings> s, std::shared_ptr<
 }
 
 void XPlaneUiDriver::enable(const std::filesystem::path & aircraftDir) {
-    logger::info("XPlaneUiDriver::enable()");
+    LOGI("XPlaneUiDriver::enable()");
     sharedData.isPluginEnabled = true;
 
     auto cfg = settings->get("/xplane/window");
@@ -87,7 +87,7 @@ void XPlaneUiDriver::enable(const std::filesystem::path & aircraftDir) {
 }
 
 void XPlaneUiDriver::disable() {
-    logger::info("XPlaneUiDriver::disable()");
+    LOGI("XPlaneUiDriver::disable()");
     sharedData.isPluginEnabled = false;
 
     XPLMUnregisterKeySniffer(onKeySniff, 0, this);
@@ -147,7 +147,7 @@ void XPlaneUiDriver::onPlaneLoad(const std::filesystem::path & aircraftDir) {
 }
 
 void XPlaneUiDriver::onVRswitch(bool enteringVR) {
-    logger::info("VR mode switch notified: now %d", enteringVR);
+    LOGI("VR mode switch notified: now %d", enteringVR);
     isVrEnabled = enteringVR;
     auto active = currentWindow->isActive();
     currentWindow->destroy();

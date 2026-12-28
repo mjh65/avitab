@@ -25,10 +25,12 @@
 #include <cmath>
 #include "Navigation.h"
 #include "Route.h"
+#include "Logger.h"
 
 namespace navdb {
 
-class RouteFinder {
+class RouteFinder : public lgr::Logger
+{
 public:
     using EdgePtr = std::shared_ptr<NodeLink>;
     using NodePtr = std::shared_ptr<Node>;
