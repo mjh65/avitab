@@ -18,6 +18,7 @@
  */
 #include "OnlineSlippyMapConfig.h"
 #include "Logger.h"
+#define LGRGRP "slippy"
 
 namespace maps {
 
@@ -50,7 +51,7 @@ static bool parse_json_key(const nlohmann::json &j, std::string json_key,
                 if (mapName) {
                     errorSuffix = " for " + *mapName;
                 }
-                gLOGE("slippy","    '%s' is a required config key but was not "
+                LOGEs("    '%s' is a required config key but was not "
                               "found in the json configuration%s",
                               json_key.c_str(), errorSuffix.c_str());
                 throw std::runtime_error("missing required config key '" +
@@ -134,13 +135,13 @@ void from_json(const nlohmann::json &j, OnlineSlippyMapConfig &c) {
     parse_json_key<std::string>(j, "name", c.name, std::nullopt, std::nullopt);
 
     if (!c.enabled) {
-        gLOGD("slippy",
+        LOGDs(
             "Hiding (explicitly disabled in json config) %s online map",
             c.name.c_str());
         return;
     }
 
-    gLOGD("slippy","Enabling %s online map", c.name.c_str());
+    LOGDs("Enabling %s online map", c.name.c_str());
 
     parse_json_key<std::string>(j, "copyright", c.copyright, std::nullopt,
                                 c.name);
@@ -156,18 +157,18 @@ void from_json(const nlohmann::json &j, OnlineSlippyMapConfig &c) {
     sanitizeTileServers(c.servers);
     sanitizeUrl(c.url);
 
-    gLOGD("slippy","    Map copyright: '%s'", c.copyright.c_str());
-    gLOGD("slippy","    Servers to download tiles from: [");
+    LOGDs("    Map copyright: '%s'", c.copyright.c_str());
+    LOGDs("    Servers to download tiles from: [");
     for (const auto &s : c.servers) {
-        gLOGD("slippy","        '%s',", s.c_str());
+        LOGDs("        '%s',", s.c_str());
     }
-    gLOGD("slippy","    ]");
-    gLOGD("slippy","    Communication protocol: '%s'", c.protocol.c_str());
-    gLOGD("slippy","    Server URL: '%s'", c.url.c_str());
-    gLOGD("slippy","    Min zoom level: %u", c.minZoomLevel);
-    gLOGD("slippy","    Max zoom level: %u", c.maxZoomLevel);
-    gLOGD("slippy","    Tile width: %upx", c.tileWidthPx);
-    gLOGD("slippy","    Tile height: %upx", c.tileHeightPx);
+    LOGDs("    ]");
+    LOGDs("    Communication protocol: '%s'", c.protocol.c_str());
+    LOGDs("    Server URL: '%s'", c.url.c_str());
+    LOGDs("    Min zoom level: %u", c.minZoomLevel);
+    LOGDs("    Max zoom level: %u", c.maxZoomLevel);
+    LOGDs("    Tile width: %upx", c.tileWidthPx);
+    LOGDs("    Tile height: %upx", c.tileHeightPx);
 
     // The validation functions throw exceptions, so call them after the
     // verbose print out so in the case of an exception, the user can look

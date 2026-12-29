@@ -33,6 +33,8 @@ public:
     LogManager(const LogManager&) = delete;
     LogManager& operator=(const LogManager&) = delete;
 
+    enum { UNCONFIGURED = -1 };
+
 private:
     LogManager();
 
@@ -50,12 +52,12 @@ void configure(const std::filesystem::path &logDir, std::vector<const char *> &d
     assert(0);
 }
 
-void logMsg(const char *group, const char *file, const int line, Logger::Severity s, const char *fmt, ...)
+void logMsg(const char *group, const char *file, const int line, Severity s, const char *fmt, ...)
 {
     assert(0);
 }
 
-void logMsg(const char *group, const char *file, const int line, Logger::Severity s, const std::string &msg)
+void logMsg(const char *group, const char *file, const int line, Severity s, const std::string &msg)
 {
     assert(0);
 }
@@ -65,14 +67,14 @@ void logMsg(const char *group, const char *file, const int line, Logger::Severit
 Logger::Logger(const char *g)
 :   lmgr(LogManager::getInstance()),
     group(g),
-    fid(-1)
+    fmask(LogManager::UNCONFIGURED)
 {
 }
 
 void Logger::setGroup(const char *g)
 {
     group = g;
-    fid = -1;
+    fmask = LogManager::UNCONFIGURED;
 }
 
 bool Logger::isRecording(Severity s) const
@@ -123,7 +125,7 @@ public:
     /// @param s The severity of the message.
     /// @param msg The message string to be logged.
     /// @return Filter identifier to be used in subsequent Log() method calls.
-    int Log(int filterId, const char *name, const char *file, const int line, Logger::Severity s, const std::string msg);
+    int Log(int filterId, const char *name, const char *file, const int line, Severity s, const std::string msg);
 
     enum { UnknownFilterId = -1 };
     ~LogManager();
@@ -164,9 +166,9 @@ private:
         const char* name;
         const char* file;
         const int line;
-        Logger::Severity severity;
+        Severity severity;
         const std::string message;
-        Cache(const char* name, const char* file, const int line, Logger::Severity s, const std::string msg);
+        Cache(const char* name, const char* file, const int line, Severity s, const std::string msg);
     };
     std::list<Cache> cache;
 };
@@ -249,7 +251,7 @@ void LogManager::configure(bool useStdio, std::filesystem::path path, bool appen
     Filter fDef((int)filters.size(), "*", hasStdio);
     auto dfi = jsfilters.find("*");
     if (dfi != jsfilters.end()) {
-        for (int s = 0; s <= Logger::Severity::D; ++s) {
+        for (int s = 0; s <= Severity::DETAIL; ++s) {
             fDef.Configure(s, (*dfi).second[s]);
         }
         jsfilters.erase(dfi);
@@ -260,7 +262,7 @@ void LogManager::configure(bool useStdio, std::filesystem::path path, bool appen
     for (auto fi : jsfilters) {
         Filter f((int)filters.size(), fi.first, hasStdio);
         f.dests = fDef.dests; // filter severity destinations start as copy of default
-        for (int s = 0; s <= Logger::Severity::D; ++s) {
+        for (int s = 0; s <= Severity::DETAIL; ++s) {
             f.Configure(s, fi.second[s]);
         }
         filters.push_back(f);
@@ -277,7 +279,7 @@ void LogManager::configure(bool useStdio, std::filesystem::path path, bool appen
     cache.clear();
 }
 
-int LogManager::log(int filterId, const char* name, const char* file, const int line, Logger::Severity s, const std::string msg)
+int LogManager::log(int filterId, const char* name, const char* file, const int line, Severity s, const std::string msg)
 {
     // If the log manager is not yet configured then this message is
     // added to the cache and will be processed later.
@@ -314,7 +316,7 @@ int LogManager::log(int filterId, const char* name, const char* file, const int 
     if (dests & Dest::STDERR) std::cerr << logline << std::endl;
     if (dests & Dest::STDOUT) std::cout << logline << std::endl;
     if (logFile && (dests & Dest::FILE)) (*logFile) << logline << std::endl;
-    if (s == Logger::Severity::F) throw navitab::LogFatal(msg);
+    if (s == Severity::FATAL) throw navitab::LogFatal(msg);
     return filterId;
 }
 
@@ -322,21 +324,21 @@ LogManager::Filter::filter(int i, const std::string p, bool console)
 :   id(i), pattern(p)
 {
     // the logger severity codes are used to index the lists of log destinations
-    dests.resize(1 + Logger::Severity::D);
+    dests.resize(1 + Severity::DETAIL);
     // by default fatal, errors and warnings get sent to stderr,
     // status goes to stdout, info and detail are discarded
-    dests[Logger::Severity::F] = Dest::FILE | Dest::STDERR;
-    dests[Logger::Severity::E] = Dest::FILE | Dest::STDERR;
+    dests[Severity::FATAL] = Dest::FILE | Dest::STDERR;
+    dests[Severity::ERROR] = Dest::FILE | Dest::STDERR;
     if (console) {
-        dests[Logger::Severity::S] = Dest::FILE | Dest::STDOUT;
-        dests[Logger::Severity::W] = Dest::FILE | Dest::STDERR;
+        dests[Severity::STATUS] = Dest::FILE | Dest::STDOUT;
+        dests[Severity::WARNING] = Dest::FILE | Dest::STDERR;
     }
     else {
-        dests[Logger::Severity::S] = Dest::FILE;
-        dests[Logger::Severity::W] = Dest::FILE;
+        dests[Severity::STATUS] = Dest::FILE;
+        dests[Severity::WARNING] = Dest::FILE;
     }
-    dests[Logger::Severity::I] = 0;
-    dests[Logger::Severity::D] = 0;
+    dests[Severity::INFO] = 0;
+    dests[Severity::DETAIL] = 0;
 }
 
 void LogManager::Filter::configure(int severity, std::string config)
@@ -349,7 +351,7 @@ void LogManager::Filter::configure(int severity, std::string config)
     if (config.find('2') != std::string::npos) dests[severity] |= Dest::STDERR;
 }
 
-LogManager::Cache::cache(const char* n, const char* f, const int l, Logger::Severity s, const std::string m)
+LogManager::Cache::cache(const char* n, const char* f, const int l, Severity s, const std::string m)
 :   name(n),
     file(f),
     line(l),

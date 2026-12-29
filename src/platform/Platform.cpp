@@ -39,8 +39,9 @@
 #include <cstring>
 #include <cassert>
 #include "Platform.h"
-#include "Logger.h"
 #include "other/Clip.h"
+#include "Logger.h"
+#define LGRGRP "pltfrm"
 
 /*
  * The purpose of this module is to put all platform (as in Posix or Win32)
@@ -304,7 +305,7 @@ std::string getMachineID() {
 }
 
 void openBrowser(const std::string& url) {
-    gLOGI("pltfm","Opening browser: %s", url.c_str());
+    LOGIs("Opening browser: %s", url.c_str());
 #ifdef _WIN32
     ShellExecuteA(nullptr, "open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 #elif defined(__APPLE__)
@@ -314,7 +315,7 @@ void openBrowser(const std::string& url) {
     std::string browser_cmd = std::string("xdg-open '") + url + "'";
     auto res = system(browser_cmd.c_str());
     if (res != 0) {
-        gLOGW("pltfm","Couldn't launch browser: %d", res);
+        LOGWs("Couldn't launch browser: %d", res);
     }
 #endif
 }

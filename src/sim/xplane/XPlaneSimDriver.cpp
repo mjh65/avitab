@@ -30,9 +30,10 @@
 #include "XPlaneSimDriver.h"
 #include "ui/xplane/XPlaneUiDriver.h"
 #include "AviTabCore.h"
-#include "Logger.h"
 #include "platform/Platform.h"
 #include "JsonConfig.h"
+#include "Logger.h"
+#define LGRGRP "xpsim"
 
 XPlaneSimDriver::XPlaneSimDriver()
 :   isStarted(false), isEnabled(false)
@@ -225,11 +226,11 @@ XPLMFlightLoopID XPlaneSimDriver::createFlightLoop() {
             return interval;
         } catch (const std::exception &e) {
             if (!us->flightLoopErrorLogged) {
-                gLOGE("xpsim","Exception in flight loop: %s", e.what());
+                LOGEs("Exception in flight loop: %s", e.what());
             }
         } catch (...) {
             if (!us->flightLoopErrorLogged) {
-                gLOGE("xpsim","Unknown exception in flight loop");
+                LOGEs("Unknown exception in flight loop");
             }
         }
         // Never let an exception escape into XPLM. Retry next frame, without

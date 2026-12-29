@@ -29,9 +29,10 @@
 #include <array>
 #include "Image.h"
 #include "WorldGeometry.h"
-#include "Logger.h"
 #include "platform/Platform.h"
 #include "TTFStamper.h"
+#include "Logger.h"
+#define LGRGRP "image"
 
 namespace img {
 
@@ -462,7 +463,7 @@ class LineEquation {
 public:
     LineEquation(int x1, int y1, int x2, int y2, int ref_x, int ref_y) {
         if ((x1 == x2) && (y1 == y2)) {
-            gLOGW("image","Attempt to construct line with 2 identical points");
+            LOGWs("Attempt to construct line with 2 identical points");
             x1++;
         }
         a = y1 - y2;

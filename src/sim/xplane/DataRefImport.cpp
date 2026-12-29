@@ -18,6 +18,7 @@
 #include <stdexcept>
 #include "DataRefImport.h"
 #include "Logger.h"
+#define LGRGRP "xpsim"
 
 namespace xdata {
 
@@ -33,7 +34,7 @@ template<typename T>
 DataRefImport<T>::DataRefImport(const std::string& name, T defaultValue) {
     handle = XPLMFindDataRef(name.c_str());
     if (!handle) {
-        gLOGW("xpsim","DataRef '%s' not available, using defaults");
+        LOGWs("DataRef '%s' not available, using defaults");
         overrideValue = defaultValue;
     }
 }

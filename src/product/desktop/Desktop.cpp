@@ -22,8 +22,9 @@
 #include "sim/mock/MockSimDriver.h"
 #include "ui/glfw/GlfwUiDriver.h"
 #include "AviTabCore.h"
-#include "Logger.h"
 #include "platform/CrashHandler.h"
+#include "Logger.h"
+#define LGRGRP "main"
 
 int main() {
     crash::registerHandler([] () {return 0;});
@@ -34,7 +35,7 @@ int main() {
 
         std::vector<const char *> filters = { "2F", "2F", "1F", "1F", "", "" };
         lgr::configure(simDriver->getDataRootPath(), filters);
-        gLOGD("main", "Main thread has id %d", std::this_thread::get_id());
+        LOGDs("Main thread has id %d", std::this_thread::get_id());
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
         auto settings = std::make_shared<avitab::Settings>(fname);
@@ -91,10 +92,10 @@ int main() {
         uiDriver.reset();
         simDriver.reset();
     } catch (const std::exception &e) {
-        gLOGE("main", "Exception: %s", e.what());
+        LOGEs("Exception: %s", e.what());
     }
 
-    gLOGD("main", "Quitting main");
+    LOGDs("Quitting main");
 
     crash::unregisterHandler();
 

@@ -21,6 +21,7 @@
 #include "widgets/Keyboard.h"
 #include "platform/Platform.h"
 #include "Logger.h"
+#define LGRGRP "lvgl"
 
 namespace avitab {
 
@@ -40,13 +41,13 @@ LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
         lv_log_register_print_cb([] (lv_log_level_t level, const char *file, uint32_t line, const char *msg) {
             switch (level) {
                 case LV_LOG_LEVEL_WARN:
-                    gLOGW("lvgl","GUI: %s:%d %s", file, line, msg);
+                    LOGWs("GUI: %s:%d %s", file, line, msg);
                     break;
                 case LV_LOG_LEVEL_ERROR:
-                    gLOGE("lvgl","GUI: %s:%d %s", file, line, msg);
+                    LOGEs("GUI: %s:%d %s", file, line, msg);
                     break;
                 default:
-                    gLOGD("lvgl","GUI: %s:%d %s", file, line, msg);
+                    LOGDs("GUI: %s:%d %s", file, line, msg);
                     break;
             }
         });
