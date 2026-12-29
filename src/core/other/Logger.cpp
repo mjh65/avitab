@@ -17,6 +17,15 @@
  */
 
 #include "Logger.h"
+#include <list>
+#include <vector>
+#include <mutex>
+#include <regex>
+#include <algorithm>
+#include <fstream>
+#include <iostream>
+#include <chrono>
+#include <ctime>
 #include <cassert>
 
 namespace lgr {
@@ -30,6 +39,8 @@ public:
         return instance;
     }
 
+    void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate);
+
     LogManager(const LogManager&) = delete;
     LogManager& operator=(const LogManager&) = delete;
 
@@ -37,12 +48,180 @@ private:
     LogManager();
 
 private:
+    // has the log been configured, messages are cached until this happens
+    bool isConfigured;
 
+    // number of bytes to be removed from the __FILE__ macros before logging
+    int srcFilePrefixLength;
+
+    // time that logging started
+    std::chrono::steady_clock::time_point startTime;
+    std::string logSuffix;
+
+    // the log file
+    std::unique_ptr<std::ofstream> logFile;
+
+    // bit masks used to enable logging destinations
+    enum Dest { FILE = 0b100, STDERR = 0b10, STDOUT = 0b1 };
+
+    // filter definitions and collection
+    struct Filter
+    {
+        int const id;               // is also the index in the filters vector
+        std::string const pattern;  // the pattern string from the configuration
+        std::vector<int> dests;     // each entry refers to a severity category
+        Filter(int id, const std::string pattern, bool console);
+        void Configure(int severity, std::string config);
+    };
+    std::vector<Filter> filters;
+
+    // message backlog list (for pre-configuration records)
+    struct Backlog
+    {
+        std::chrono::steady_clock::time_point logTime;
+        const char* name;
+        const char* file;
+        const int line;
+        Severity severity;
+        const std::string message;
+        Backlog(const char* name, const char* file, const int line, Severity s, const std::string &msg);
+    };
+    std::list<Backlog> pending;
+    std::mutex logMutex;
 };
 
 LogManager::LogManager()
+:   isConfigured(false),
+    srcFilePrefixLength(0)
 {
-    assert(0);
+    // work out how much of the __FILE__ macro should be removed
+    // from the log to leave only the relevant relative path
+    std::string filePP(__FILE__);
+    std::replace(filePP.begin(), filePP.end(), '\\', '/');
+    std::string fileRel("src/core/other/Logger.cpp");
+    auto p = filePP.find(fileRel);
+    if (p != std::string::npos) {
+        srcFilePrefixLength = (int)p;
+    }
+
+    // get the start time 
+    startTime = std::chrono::steady_clock::now();
+    auto t = time(nullptr);
+    auto tm = localtime(&t);
+    if (tm) {
+        char sfx[16];
+        auto n = strftime(sfx, 16, "_%y%m%d%H%M%S", tm);
+        if (n) {
+            logSuffix = sfx;
+        }
+    }
+
+    // TODO - put an entry in the backlog recording the logging start time
+
+}
+
+void LogManager::configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate)
+{
+    assert(!isConfigured);
+    if (isConfigured) return;
+
+    std::filesystem::path logp = logDir / logName;
+
+    // Deal with log rotation first, erase older logs above the maximum to be kept
+    if (rotate > 0) {
+        std::vector<std::filesystem::path> oldLogs;
+        auto blen = logp.string().size();
+        std::regex sfxre("^_\\d{12}\\.log$");
+        for (auto const& dir_entry : std::filesystem::directory_iterator{logDir}) {
+            auto dps = dir_entry.path().string();
+            if (dps.find(logp.string()) == 0) {
+                // initial path matches, does the suffix look like one of our log files?
+                auto sfx = dps.substr(blen);
+                if (std::regex_match(sfx, sfxre)) {
+                    oldLogs.push_back(dps);
+                }
+            }
+        }
+        std::sort(oldLogs.begin(), oldLogs.end());
+        while (oldLogs.size() > rotate) {
+            std::filesystem::path lf(oldLogs[0]);
+            try {
+                std::filesystem::remove(lf);
+            } catch (...) { }
+            oldLogs.erase(oldLogs.begin());
+        }
+
+        // the log file name is date/time suffixed when log rotation is used
+        logp += logSuffix;
+    }
+
+    // Open the log file
+    logp += ".log";
+    std::unique_ptr<std::ofstream> lf(new std::ofstream(logp));
+    if (lf->good()) {
+        std::swap(logFile, lf);
+    }
+
+#if 0
+    // Configure the filters using the json object provided
+    // Iterate through the json object and extract the filter configurations into a map, keyed by the pattern
+    // Do most of this in a try/catch block in case of incorrectly structured json data
+    std::map<std::string, std::vector<std::string>> jsfilters;
+    try {
+        const nlohmann::json& fa(prefs.at("/filters"_json_pointer)); // fa is the array of configurators
+        for (auto& fci : fa.items()) {
+            try {
+                auto fc = fci.value(); // fc is a filter configuration
+                nlohmann::json pattern(fc.at("/pattern"_json_pointer));   // pattern is a required key
+                std::vector<std::string> dests;
+                for (auto s : { "/FATAL", "/ERROR", "/STATUS", "/WARN", "/INFO", "/DETAIL" }) {
+                    nlohmann::json::json_pointer k(s);
+                    dests.push_back(fc.contains(k) ? fc.at(k) : "");    // severity keys are optional
+                }
+                jsfilters[pattern] = dests;
+            }
+            catch (...) {}
+        }
+    }
+    catch (...) {}
+
+    // the json data has been extracted into a map
+    // separate out the default pattern "*" first
+    Filter fDef((int)filters.size(), "*", hasStdio);
+    auto dfi = jsfilters.find("*");
+    if (dfi != jsfilters.end()) {
+        for (int s = 0; s <= Severity::DETAIL; ++s) {
+            fDef.Configure(s, (*dfi).second[s]);
+        }
+        jsfilters.erase(dfi);
+    }
+    filters.push_back(fDef);
+
+    // now create a new Filter for each additional configuration supplied
+    for (auto fi : jsfilters) {
+        Filter f((int)filters.size(), fi.first, hasStdio);
+        f.dests = fDef.dests; // filter severity destinations start as copy of default
+        for (int s = 0; s <= Severity::DETAIL; ++s) {
+            f.Configure(s, fi.second[s]);
+        }
+        filters.push_back(f);
+    }
+
+    // mark configuration as complete so that future logging gets handled immediately
+    isConfigured = true;
+
+    // now process any messages that were reported before
+    // configuration had been completed
+    for (auto& cm : cache) {
+        (void)Log(UnknownFilterId, cm.name, cm.file, cm.line, cm.severity, cm.message);
+    }
+    cache.clear();
+#endif
+}
+
+void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate)
+{
+    LogManager::getInstance().configure(logName, logDir, defaultFilters, rotate);
 }
 
 void logMsg(const char *group, const char *file, const int line, Severity s, const char *fmt, ...)
@@ -55,10 +234,7 @@ void logMsg(const char *group, const char *file, const int line, Severity s, con
     assert(0);
 }
 
-void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate)
-{
-    assert(0);
-}
+
 
 
 
@@ -189,80 +365,6 @@ LogManager::~LogManager()
 
 void LogManager::configure(bool useStdio, std::filesystem::path path, bool append, const nlohmann::json& prefs)
 {
-    assert(!isConfigured);
-
-    hasStdio = useStdio;
-
-    // Open the log file, in append mode if indicated
-    std::ios_base::openmode mode = {};
-    if (append) mode |= std::ios::app;
-    std::unique_ptr<std::ofstream> lf(new std::ofstream(path, mode));
-    if (lf->good()) {
-        std::swap(logFile, lf);
-    }
-
-    // Opening message
-    auto now = navitab::LocalTime("%Y-%m-%d %H:%M:%S");
-    std::string msg(fmt::format("Navitab logging started at {}", now));
-    if (logFile) {
-        (*logFile) << msg << std::endl;
-    } else {
-        std::cout << msg << std::endl;
-    }
-
-    // Configure the filters using the json object provided
-    // Iterate through the json object and extract the filter configurations into a map, keyed by the pattern
-    // Do most of this in a try/catch block in case of incorrectly structured json data
-    std::map<std::string, std::vector<std::string>> jsfilters;
-    try {
-        const nlohmann::json& fa(prefs.at("/filters"_json_pointer)); // fa is the array of configurators
-        for (auto& fci : fa.items()) {
-            try {
-                auto fc = fci.value(); // fc is a filter configuration
-                nlohmann::json pattern(fc.at("/pattern"_json_pointer));   // pattern is a required key
-                std::vector<std::string> dests;
-                for (auto s : { "/FATAL", "/ERROR", "/STATUS", "/WARN", "/INFO", "/DETAIL" }) {
-                    nlohmann::json::json_pointer k(s);
-                    dests.push_back(fc.contains(k) ? fc.at(k) : "");    // severity keys are optional
-                }
-                jsfilters[pattern] = dests;
-            }
-            catch (...) {}
-        }
-    }
-    catch (...) {}
-
-    // the json data has been extracted into a map
-    // separate out the default pattern "*" first
-    Filter fDef((int)filters.size(), "*", hasStdio);
-    auto dfi = jsfilters.find("*");
-    if (dfi != jsfilters.end()) {
-        for (int s = 0; s <= Severity::DETAIL; ++s) {
-            fDef.Configure(s, (*dfi).second[s]);
-        }
-        jsfilters.erase(dfi);
-    }
-    filters.push_back(fDef);
-
-    // now create a new Filter for each additional configuration supplied
-    for (auto fi : jsfilters) {
-        Filter f((int)filters.size(), fi.first, hasStdio);
-        f.dests = fDef.dests; // filter severity destinations start as copy of default
-        for (int s = 0; s <= Severity::DETAIL; ++s) {
-            f.Configure(s, fi.second[s]);
-        }
-        filters.push_back(f);
-    }
-
-    // mark configuration as complete so that future logging gets handled immediately
-    isConfigured = true;
-
-    // now process any messages that were reported before
-    // configuration had been completed
-    for (auto& cm : cache) {
-        (void)Log(UnknownFilterId, cm.name, cm.file, cm.line, cm.severity, cm.message);
-    }
-    cache.clear();
 }
 
 int LogManager::log(int filterId, const char* name, const char* file, const int line, Severity s, const std::string msg)

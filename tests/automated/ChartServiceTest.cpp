@@ -120,7 +120,7 @@ int main(int argc, char **argv) {
     if (argc != 2) return 2;
     if (curl_global_init(CURL_GLOBAL_ALL) != CURLE_OK) return 2;
     std::vector<const char *> filters = { "F", "F", "F", "F", "F", "F" };
-    lgr::configure("ChartServiceTest", std::filesystem::current_path(), 0, filters);
+    lgr::configure("ChartServiceTest", std::filesystem::current_path(), filters);
     int status = 0;
     try {
         runTest(argv[1]);
