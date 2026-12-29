@@ -28,15 +28,15 @@
 // compiler to avoid elaborating the formatting arguments if the message will
 // not be recorded.
 
-#if defined(LOGF) || defined(LOGE) || defined(LOGS) || defined(LOGW) || defined(LOGI) || defined(LOGD)
+#if defined(LOGF) || defined(LOGE) || defined(LOGW) || defined(LOGS) || defined(LOGI) || defined(LOGD)
 #error "Oh no! Some of Avitab's logging macros are already defined in the macro namespace!"
 #endif
-#define LOGF(...) {if(isRecording(lgr::Severity::FATAL))logMsg(__FILE__,__LINE__,lgr::Severity::FATAL,__VA_ARGS__);}
-#define LOGE(...) {if(isRecording(lgr::Severity::ERROR))logMsg(__FILE__,__LINE__,lgr::Severity::ERROR,__VA_ARGS__);}
-#define LOGS(...) {if(isRecording(lgr::Severity::STATUS))logMsg(__FILE__,__LINE__,lgr::Severity::STATUS,__VA_ARGS__);}
-#define LOGW(...) {if(isRecording(lgr::Severity::WARNING))logMsg(__FILE__,__LINE__,lgr::Severity::WARNING,__VA_ARGS__);}
-#define LOGI(...) {if(isRecording(lgr::Severity::INFO))logMsg(__FILE__,__LINE__,lgr::Severity::INFO,__VA_ARGS__);}
-#define LOGD(...) {if(isRecording(lgr::Severity::DETAIL))logMsg(__FILE__,__LINE__,lgr::Severity::DETAIL,__VA_ARGS__);}
+#define LOGF(...) {if(isRecording(lgr::Severity::lgrFATAL))  logMsg(__FILE__,__LINE__,lgr::Severity::lgrFATAL,__VA_ARGS__);}
+#define LOGE(...) {if(isRecording(lgr::Severity::lgrERROR))  logMsg(__FILE__,__LINE__,lgr::Severity::lgrERROR,__VA_ARGS__);}
+#define LOGW(...) {if(isRecording(lgr::Severity::lgrWARNING))logMsg(__FILE__,__LINE__,lgr::Severity::lgrWARNING,__VA_ARGS__);}
+#define LOGS(...) {if(isRecording(lgr::Severity::lgrSTATUS)) logMsg(__FILE__,__LINE__,lgr::Severity::lgrSTATUS,__VA_ARGS__);}
+#define LOGI(...) {if(isRecording(lgr::Severity::lgrINFO))   logMsg(__FILE__,__LINE__,lgr::Severity::lgrINFO,__VA_ARGS__);}
+#define LOGD(...) {if(isRecording(lgr::Severity::lgrDETAIL)) logMsg(__FILE__,__LINE__,lgr::Severity::lgrDETAIL,__VA_ARGS__);}
 
 // These are 'static' variants which don't require derivation from a Logger object.
 // They can be used anywhere, but the message arguments will always be elaborated,
@@ -44,24 +44,24 @@
 // symbol/macro 'LGRGRP' to have been defined before use, typically once per source
 // file. LGRGRP must resolve to a C string, and indicates the name of the logging group.
 
-#if defined(LOGFs) || defined(LOGEs) || defined(LOGSs) || defined(LOGWs) || defined(LOGIs) || defined(LOGDs)
+#if defined(LOGFs) || defined(LOGEs) || defined(LOGWs) || defined(LOGSs) || defined(LOGIs) || defined(LOGDs)
 #error "Oh no! Some of Avitab's logging macros are already defined in the macro namespace!"
 #endif
-#define LOGFs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::FATAL,__VA_ARGS__))
-#define LOGEs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::ERROR,__VA_ARGS__))
-#define LOGSs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::STATUS,__VA_ARGS__))
-#define LOGWs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::WARNING,__VA_ARGS__))
-#define LOGIs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::INFO,__VA_ARGS__))
-#define LOGDs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::DETAIL,__VA_ARGS__))
+#define LOGFs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::lgrFATAL,__VA_ARGS__))
+#define LOGEs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::lgrERROR,__VA_ARGS__))
+#define LOGWs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::lgrWARNING,__VA_ARGS__))
+#define LOGSs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::lgrSTATUS,__VA_ARGS__))
+#define LOGIs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::lgrINFO,__VA_ARGS__))
+#define LOGDs(...) (lgr::logMsg(LGRGRP,__FILE__,__LINE__,lgr::Severity::lgrDETAIL,__VA_ARGS__))
 
-// These are shortcut macros intended for use in development.
+// These are shortcut macros intended for use during development.
 // These probably shouldn't be present in released code!
 
 #if defined(UNIMPLEMENTED)|| defined(UNTESTED)
 #error "Oh no! Some of Avitab's logging macros are already defined in the macro namespace!"
 #endif
-#define UNIMPLEMENTED(...) (lgr::logMsg("code",__FILE__,__LINE__,lgr::Severity::ERROR,"UNIMPLEMENTED: " __VA_ARGS__))
-#define UNTESTED(...) (lgr::logMsg("code",__FILE__,__LINE__,lgr::Severity::WARNING,"UNTESTED: " __VA_ARGS__))
+#define UNIMPLEMENTED(...) (lgr::logMsg("code",__FILE__,__LINE__,lgr::Severity::lgrERROR,"UNIMPLEMENTED: " __VA_ARGS__))
+#define UNTESTED(...) (lgr::logMsg("code",__FILE__,__LINE__,lgr::Severity::lgrWARNING,"UNTESTED: " __VA_ARGS__))
 
 
 
@@ -72,9 +72,15 @@ namespace lgr {
 class LogManager;
 
 /// @brief Used to categorise messages in reverse order of severity, and
-// ascending order of volume generated. Filtering is normally applied to
-// ignore high-volume messages.
-enum Severity { FATAL, ERROR, STATUS, WARNING, INFO, DETAIL };
+// ascending order of volume generated. Default filtering is normally set to
+// ignore high-volume (INFO and DETAIL) messages.
+// FATAL messages report an unrecoverable situation and will also throw an exception
+// ERROR messages report a recovered abnormal situation which may have knock-on effects
+// WARNING messages report a localised abnormal situation
+// STATUS messages report relatively infrequent high-level activity
+// INFO messages report summarised activity at a class or function level
+// DETAIL messages report in-depth conditions of an algorithm
+enum Severity { lgrFATAL, lgrERROR, lgrWARNING, lgrSTATUS, lgrINFO, lgrDETAIL };
 
 // The class Logger provides the logging functions used by the LOG* macros
 // above. The easiest way to use this class is to derive from it in any
@@ -88,8 +94,6 @@ enum Severity { FATAL, ERROR, STATUS, WARNING, INFO, DETAIL };
 class Logger
 {
 public:
-    
-
     /// @brief Contruct a Logger to record activities and events of interest.
     /// @param group The group name for this logger, used in filtering.
     Logger(const char *group = "null");
@@ -119,14 +123,24 @@ private:
     /// @brief Group name for this logging object
     const char * group;
 
+    static const int UNCONFIGURED = -1;
+
     /// @brief Filter mask provided by the LogManager.
     mutable int fmask; // mutable to allow logMsg to be const.
 };
 
-/// @brief Configure the logging system
-/// @param logDir directory to store the log file (and find the config file)
-/// @param defaultFilters setting for the default filter in case none defined
-void configure(const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters);
+inline void Logger::setGroup(const char *g)
+{
+    group = g;
+    fmask = UNCONFIGURED;
+}
+
+inline bool Logger::isRecording(Severity s) const
+{
+    if (fmask == UNCONFIGURED) return true;
+    return (fmask & (1 << static_cast<int>(s)) != 0);
+}
+
 
 /// @brief Unclassified logging when no Logger object is in scope.
 /// @param group The group name for this message, used in filtering.
@@ -138,5 +152,12 @@ void configure(const std::filesystem::path &logDir, std::vector<const char *> &d
 /// This API has higher overheads than deriving from the Logger class.
 void logMsg(const char *group, const char *file, const int line, Severity s, const char *fmt, ...);
 void logMsg(const char *group, const char *file, const int line, Severity s, std::string &msg);
+
+/// @brief Configure the logging system
+/// @param logName base name of the log file (and the filter settings file)
+/// @param logDir directory to store the log file (and find the filter settings file)
+/// @param rotate number of previous log files to keep
+/// @param defaultFilters setting for the default filter in case none defined
+void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate = 0);
 
 } // namespace lgr

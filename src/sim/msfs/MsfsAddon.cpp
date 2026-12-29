@@ -18,11 +18,12 @@
 #include <memory>
 #include <thread>
 #include <iostream>
-#include "Logger.h"
 #include "Settings.h"
 #include "MsfsSimDriver.h"
 #include "AviTabCore.h"
 #include "platform/CrashHandler.h"
+#include "Logger.h"
+#define LGRGRP "fsmain"
 
 int main() {
     crash::registerHandler([] () {return 0;});
@@ -31,9 +32,9 @@ int main() {
         // Using the stack so we can debug destructors with log messages
         auto simDriver = std::make_shared<MsfsAddonSimDriver>();
 
-        logger::setStdOut(true);
-        logger::init(simDriver->getDataRootPath());
-        LOGD("Main thread has id %d", std::this_thread::get_id());
+        std::vector<const char *> filters = { "2F", "2F", "1F", "1F", "N", "N" };
+        lgr::configure("Avitab_MSFS", simDriver->getDataRootPath(), filters, 3);
+        LOGDs("Main thread has id %d", std::this_thread::get_id());
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
         auto settings = std::make_shared<avitab::Settings>(fname);
@@ -71,10 +72,10 @@ int main() {
         uiDriver.reset();
         simDriver.reset();
     } catch (const std::exception &e) {
-        LOGE("Exception: %s", e.what());
+        LOGEs("Exception: %s", e.what());
     }
 
-    LOGD("Quitting main");
+    LOGDs("Quitting main");
 
     crash::unregisterHandler();
 

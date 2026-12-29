@@ -54,8 +54,8 @@ PLUGIN_API int XPluginStart(char *outName, char *outSignature, char *outDescript
         settings = std::make_shared<avitab::Settings>(fname);
         LOGIs("Settings file: %s", fname.string().c_str());
 
-        std::vector<const char *> filters = { "F", "F", "F", "F", "", "" };
-        lgr::configure(simDriver->getDataRootPath(), filters);
+        std::vector<const char *> filters = { "F", "F", "F", "F", "N", "N" };
+        lgr::configure("Avitab", simDriver->getDataRootPath(), filters);
         LOGIs("AviTab version " AVITAB_VERSION_STR);
 
         uiDriver = std::make_shared<XPlaneUiDriver>();

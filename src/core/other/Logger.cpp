@@ -33,8 +33,6 @@ public:
     LogManager(const LogManager&) = delete;
     LogManager& operator=(const LogManager&) = delete;
 
-    enum { UNCONFIGURED = -1 };
-
 private:
     LogManager();
 
@@ -43,11 +41,6 @@ private:
 };
 
 LogManager::LogManager()
-{
-    assert(0);
-}
-
-void configure(const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters)
 {
     assert(0);
 }
@@ -62,25 +55,18 @@ void logMsg(const char *group, const char *file, const int line, Severity s, con
     assert(0);
 }
 
+void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate)
+{
+    assert(0);
+}
+
 
 
 Logger::Logger(const char *g)
 :   lmgr(LogManager::getInstance()),
     group(g),
-    fmask(LogManager::UNCONFIGURED)
+    fmask(UNCONFIGURED)
 {
-}
-
-void Logger::setGroup(const char *g)
-{
-    group = g;
-    fmask = LogManager::UNCONFIGURED;
-}
-
-bool Logger::isRecording(Severity s) const
-{
-    assert(0);
-    return true;
 }
 
 void Logger::logMsg(const char *file, const int line, Severity s, const char* fmt, ...) const

@@ -33,8 +33,8 @@ int main() {
         // Using the heap so we can debug destructors with log messages
         auto simDriver = std::make_shared<MockSimDriver>();
 
-        std::vector<const char *> filters = { "2F", "2F", "1F", "1F", "", "" };
-        lgr::configure(simDriver->getDataRootPath(), filters);
+        std::vector<const char *> filters = { "2F", "2F", "1F", "1F", "N", "N" };
+        lgr::configure("Avitab_desktop", simDriver->getDataRootPath(), filters, 3);
         LOGDs("Main thread has id %d", std::this_thread::get_id());
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
