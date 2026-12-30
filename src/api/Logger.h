@@ -158,7 +158,7 @@ inline bool Logger::isRecording(Severity s) const
 /// @param msg The message string to be logged.
 /// This API has higher overheads than deriving from the Logger class.
 void logMsg(const char *group, const char *file, const int line, Severity s, const char *fmt, ...);
-void logMsg(const char *group, const char *file, const int line, Severity s, std::string &msg);
+void logMsg(const char *group, const char *file, const int line, Severity s, const std::string &msg);
 
 /// @brief Configure the logging system
 /// @param appName name of the app: used for the log and filter settings file

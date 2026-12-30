@@ -96,7 +96,7 @@ private:
         const std::string message;
         Backlog(const char* g, const char* f, const int l, Severity s, const std::string &m);
     };
-    std::list<Backlog> pending;
+    std::list<std::shared_ptr<Backlog>> pending;
 };
 
 LogManager::LogManager()
@@ -128,7 +128,7 @@ LogManager::LogManager()
 
 LogManager::~LogManager()
 {
-    // TODO - close the logfile with a message
+    // TODO - close the logfile with a message and time of completion
 }
 
 int LogManager::strToDests(const char *fstr) const
@@ -270,20 +270,24 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
 
     // Self-logging of status and filter info!
     int fid = Logger::INVALID_FILTER;
-    (void)record(fid, "logger", startTime, "", 0, Severity::lgrSTATUS, "Log started", true);
+    (void)record(fid, "logger", startTime, "", 0, Severity::lgrSTATUS, "Log started", true); // TODO - add time
+    // TODO - report the filters and destinations that have been configured
 
     // Now process any messages that were recorded before configuration was ready
     while (1) {
-        std::lock_guard<std::mutex> lock(logMutex);
-        if (pending.empty()) {
-            // future messages (including any waiting for the mutex) can be output
-            // directly
-            isConfigured = true;
-            break;
+        std::shared_ptr<Backlog> m;
+        {
+            std::lock_guard<std::mutex> lock(logMutex);
+            if (pending.empty()) {
+                // don't queue any further messages
+                isConfigured = true;
+                break;
+            }
+            m = pending.front();
+            pending.pop_front();
         }
-        auto q = pending.front(); pending.pop_front();
         int fid = Logger::INVALID_FILTER;
-        (void)record(fid, q.group, q.logTime, q.file, q.line, q.severity, q.message);
+        (void)record(fid, m->group, m->logTime, m->file, m->line, m->severity, m->message, true);
     }
 }
 
@@ -294,7 +298,7 @@ int LogManager::record(int &fid, const char* group, time_point tp, const char* f
     // If the log manager is not yet configured then this message is
     // added to the cache and will be processed later.
     if (!isConfigured && !noQueue) {
-        Backlog m(group, file, line, s, msg);
+        auto m = std::make_shared<Backlog>(group, file, line, s, msg);
         pending.push_back(m);
         fid = Logger::INVALID_FILTER;
         return Logger::INVALID_MASK;
@@ -328,7 +332,7 @@ int LogManager::record(int &fid, const char* group, time_point tp, const char* f
             n -= srcFilePrefixLength;
             if (n > 40) file += (n - 40);
         }
-        auto logline = fmt::format("{:>6}|{}|{:<12}|{:<40}|{:>3}|{}", d.count(), sch[s], group, file, line, msg);
+        auto logline = fmt::format("{:>7}|{}|{:<8}|{:<40}|{:>3}|{}", d.count(), sch[s], group, file, line, msg);
         if (dests & Dest::STDERR) std::cerr << logline << std::endl;
         if (dests & Dest::STDOUT) std::cout << logline << std::endl;
         if (logFile && (dests & Dest::FILE)) (*logFile) << logline << std::endl;
