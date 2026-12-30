@@ -145,7 +145,7 @@ inline void Logger::setGroup(const char *g)
 inline bool Logger::isRecording(Severity s) const
 {
     if (fmask == INVALID_MASK) return true;
-    return (fmask & (1 << static_cast<int>(s)) != 0);
+    return ((fmask & (1 << static_cast<int>(s))) != 0);
 }
 
 
