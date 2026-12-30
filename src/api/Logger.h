@@ -31,12 +31,12 @@
 #if defined(LOGF) || defined(LOGE) || defined(LOGW) || defined(LOGS) || defined(LOGI) || defined(LOGD)
 #error "Oh no! Some of Avitab's logging macros are already defined in the macro namespace!"
 #endif
-#define LOGF(...) {if(isRecording(lgr::Severity::lgrFATAL))  logMsg(__FILE__,__LINE__,lgr::Severity::lgrFATAL,__VA_ARGS__);}
-#define LOGE(...) {if(isRecording(lgr::Severity::lgrERROR))  logMsg(__FILE__,__LINE__,lgr::Severity::lgrERROR,__VA_ARGS__);}
+#define LOGF(...) {if(isRecording(lgr::Severity::lgrFATAL))  logMsg(__FILE__,__LINE__,lgr::Severity::lgrFATAL,  __VA_ARGS__);}
+#define LOGE(...) {if(isRecording(lgr::Severity::lgrERROR))  logMsg(__FILE__,__LINE__,lgr::Severity::lgrERROR,  __VA_ARGS__);}
 #define LOGW(...) {if(isRecording(lgr::Severity::lgrWARNING))logMsg(__FILE__,__LINE__,lgr::Severity::lgrWARNING,__VA_ARGS__);}
-#define LOGS(...) {if(isRecording(lgr::Severity::lgrSTATUS)) logMsg(__FILE__,__LINE__,lgr::Severity::lgrSTATUS,__VA_ARGS__);}
-#define LOGI(...) {if(isRecording(lgr::Severity::lgrINFO))   logMsg(__FILE__,__LINE__,lgr::Severity::lgrINFO,__VA_ARGS__);}
-#define LOGD(...) {if(isRecording(lgr::Severity::lgrDETAIL)) logMsg(__FILE__,__LINE__,lgr::Severity::lgrDETAIL,__VA_ARGS__);}
+#define LOGS(...) {if(isRecording(lgr::Severity::lgrSTATUS)) logMsg(__FILE__,__LINE__,lgr::Severity::lgrSTATUS, __VA_ARGS__);}
+#define LOGI(...) {if(isRecording(lgr::Severity::lgrINFO))   logMsg(__FILE__,__LINE__,lgr::Severity::lgrINFO,   __VA_ARGS__);}
+#define LOGD(...) {if(isRecording(lgr::Severity::lgrDETAIL)) logMsg(__FILE__,__LINE__,lgr::Severity::lgrDETAIL, __VA_ARGS__);}
 
 // These are 'static' variants which don't require derivation from a Logger object.
 // They can be used anywhere, but the message arguments will always be elaborated,
@@ -116,14 +116,20 @@ public:
     /// @return true if logging at this severity might generate output, false otherwise
     bool isRecording(Severity s) const;
 
+public:
+    static constexpr const size_t MAX_LOG_MSG_LEN = 400;
+    static constexpr const int INVALID_FILTER = -1;
+    static constexpr const int INVALID_MASK = -1;
+
 private:
     /// @brief The LogManager that does all the actual filtering and logging.
-    LogManager const & lmgr;
+    LogManager & lmgr;
 
     /// @brief Group name for this logging object
     const char * group;
 
-    static const int UNCONFIGURED = -1;
+    /// @brief Filter ID provided by the LogManager.
+    mutable int fid; // mutable to allow logMsg to be const.
 
     /// @brief Filter mask provided by the LogManager.
     mutable int fmask; // mutable to allow logMsg to be const.
@@ -132,12 +138,13 @@ private:
 inline void Logger::setGroup(const char *g)
 {
     group = g;
-    fmask = UNCONFIGURED;
+    fid = INVALID_FILTER;
+    fmask = INVALID_MASK;
 }
 
 inline bool Logger::isRecording(Severity s) const
 {
-    if (fmask == UNCONFIGURED) return true;
+    if (fmask == INVALID_MASK) return true;
     return (fmask & (1 << static_cast<int>(s)) != 0);
 }
 
@@ -154,10 +161,10 @@ void logMsg(const char *group, const char *file, const int line, Severity s, con
 void logMsg(const char *group, const char *file, const int line, Severity s, std::string &msg);
 
 /// @brief Configure the logging system
-/// @param logName base name of the log file (and the filter settings file)
-/// @param logDir directory to store the log file (and find the filter settings file)
+/// @param appName name of the app: used for the log and filter settings file
+/// @param logDir directory path: where to store the log file and find the filter settings file
 /// @param rotate number of previous log files to keep
-/// @param defaultFilters setting for the default filter in case none defined
-void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate = 0);
+/// @param defaultFilter setting for the default filter in case no others are defined
+void configure(const char *appName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilter, unsigned rotate = 0);
 
 } // namespace lgr
