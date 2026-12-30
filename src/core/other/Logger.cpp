@@ -17,6 +17,7 @@
  */
 
 #include "Logger.h"
+#include <fmt/core.h>
 #include <nlohmann/json.hpp>
 #include <list>
 #include <vector>
@@ -34,6 +35,7 @@ namespace lgr {
 
 class LogManager
 {
+    using time_point = std::chrono::steady_clock::time_point;
 public:
     static LogManager & getInstance()
     {
@@ -43,7 +45,7 @@ public:
 
     void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate);
 
-    int record(int &fid, const char* group, const char* file, const int line, Severity s, const std::string &msg);
+    int record(int &fid, const char* group, time_point t, const char* file, const int line, Severity s, const std::string &msg, bool noQueue = false);
 
     ~LogManager();
     LogManager(const LogManager&) = delete;
@@ -55,14 +57,15 @@ private:
     int strToDests(const char *) const;
 
 private:
-    // has the log been configured, messages are cached until this happens
+    // has the log been configured, all messages are queued until this happens
     bool isConfigured;
+    std::mutex logMutex;
 
     // number of bytes to be removed from the __FILE__ macros before logging
     int srcFilePrefixLength;
 
     // time that logging started
-    std::chrono::steady_clock::time_point startTime;
+    time_point startTime;
     std::string logSuffix;
 
     // the log file
@@ -85,7 +88,7 @@ private:
     // message backlog list (for pre-configuration records)
     struct Backlog
     {
-        std::chrono::steady_clock::time_point logTime;
+        time_point logTime;
         const char* group;
         const char* file;
         const int line;
@@ -94,7 +97,6 @@ private:
         Backlog(const char* g, const char* f, const int l, Severity s, const std::string &m);
     };
     std::list<Backlog> pending;
-    std::mutex logMutex;
 };
 
 LogManager::LogManager()
@@ -266,42 +268,42 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
         }
     }
 
-    // Finally report logging status (inserting at the beginning of the backlog)
+    // Self-logging of status and filter info!
+    int fid = Logger::INVALID_FILTER;
+    (void)record(fid, "logger", startTime, "", 0, Severity::lgrSTATUS, "Log started", true);
 
-
-    // now process any messages that were reported before configuration was ready
-    while( pending.size()) {
+    // Now process any messages that were recorded before configuration was ready
+    while (1) {
         std::lock_guard<std::mutex> lock(logMutex);
-        auto msg = pending.front(); pending.pop_front();
-
-        assert(0);
-
+        if (pending.empty()) {
+            // future messages (including any waiting for the mutex) can be output
+            // directly
+            isConfigured = true;
+            break;
+        }
+        auto q = pending.front(); pending.pop_front();
+        int fid = Logger::INVALID_FILTER;
+        (void)record(fid, q.group, q.logTime, q.file, q.line, q.severity, q.message);
     }
-
-    // finally mark the log manager as configured so that future messages are
-    // processed immediately
-    std::lock_guard<std::mutex> lock(logMutex);
-    isConfigured = true;
 }
 
-int LogManager::record(int &fid, const char* group, const char* file, const int line, Severity s, const std::string &msg)
+int LogManager::record(int &fid, const char* group, time_point tp, const char* file, const int line, Severity s, const std::string &msg, bool noQueue)
 {
+    std::lock_guard<std::mutex> lock(logMutex);
+
     // If the log manager is not yet configured then this message is
     // added to the cache and will be processed later.
-    {
-        std::lock_guard<std::mutex> lock(logMutex);
-        if (!isConfigured) {
-            Backlog m(group, file, line, s, msg);
-            pending.push_back(m);
-            fid = Logger::INVALID_FILTER;
-            return Logger::INVALID_MASK;
-        }
+    if (!isConfigured && !noQueue) {
+        Backlog m(group, file, line, s, msg);
+        pending.push_back(m);
+        fid = Logger::INVALID_FILTER;
+        return Logger::INVALID_MASK;
     }
 
     // If the filter ID is < 0 then we need to find the filter whose
     // pattern is the longest one that matches the logger's name
     if ((fid < 0) || (fid >= filters.size())) {
-        int fid = filters.size() - 1;
+        fid = filters.size() - 1;
         for (auto& f : filters) {
             try {
                 std::regex fre(f.pattern);
@@ -318,18 +320,19 @@ int LogManager::record(int &fid, const char* group, const char* file, const int 
     auto& f = filters[fid];
     int dests = f.dests[s];
     if (dests) {
-#if 0
-// TODO - reformat to show elapsed time in column 1
-        auto now = navitab::LocalTime("%H:%M:%S");
+        auto d = std::chrono::duration_cast<std::chrono::milliseconds>(tp - startTime);
         const char* sch = "FEWSID";
-        const char* src = file + srcFilePrefixLength;
-        auto logline = fmt::format("{}|{}|{:<12}|{:<32}|{:>3}|{}", now, sch[s], name, src, line, msg);
-        std::lock_guard<std::mutex> lock(logMutex);
+        auto n = strlen(file);
+        if (n >= srcFilePrefixLength) {
+            file += srcFilePrefixLength;
+            n -= srcFilePrefixLength;
+            if (n > 40) file += (n - 40);
+        }
+        auto logline = fmt::format("{:>6}|{}|{:<12}|{:<40}|{:>3}|{}", d.count(), sch[s], group, file, line, msg);
         if (dests & Dest::STDERR) std::cerr << logline << std::endl;
         if (dests & Dest::STDOUT) std::cout << logline << std::endl;
         if (logFile && (dests & Dest::FILE)) (*logFile) << logline << std::endl;
-        if (s == Severity::FATAL) throw std::runtime_error(msg);
-#endif
+        if (s == Severity::lgrFATAL) throw std::runtime_error(msg);
     }
     return f.severityMask;
 }
@@ -339,9 +342,6 @@ LogManager::Backlog::Backlog(const char* g, const char* f, const int l, Severity
     group(g), file(f), line(l), severity(s), message(m)
 {
 }
-
-
-
 
 Logger::Logger(const char *g)
 :   lmgr(LogManager::getInstance()),
@@ -358,16 +358,13 @@ void Logger::logMsg(const char *file, const int line, Severity s, const char* fm
     va_start(ap, fmt);
     vsnprintf(message, sizeof(message), fmt, ap);
     va_end(ap);
-    fmask = lmgr.record(fid, group, file, line, s, message);
+    fmask = lmgr.record(fid, group, std::chrono::steady_clock::now(), file, line, s, message);
 }
 
 void Logger::logMsg(const char *file, const int line, Severity s, const std::string &msg) const
 {
-    assert(0);
+    fmask = lmgr.record(fid, group, std::chrono::steady_clock::now(), file, line, s, msg);
 }
-
-
-
 
 void configure(const char *logName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilters, unsigned rotate)
 {
@@ -382,14 +379,13 @@ void logMsg(const char *group, const char *file, const int line, Severity s, con
     vsnprintf(message, sizeof(message), fmt, ap);
     va_end(ap);
     int fid = Logger::INVALID_FILTER;
-    (void)LogManager::getInstance().record(fid, group, file, line, s, message);
+    (void)LogManager::getInstance().record(fid, group, std::chrono::steady_clock::now(), file, line, s, message);
 }
 
 void logMsg(const char *group, const char *file, const int line, Severity s, const std::string &msg)
 {
-    assert(0);
+    int fid = Logger::INVALID_FILTER;
+    (void)LogManager::getInstance().record(fid, group, std::chrono::steady_clock::now(), file, line, s, msg);
 }
-
-
 
 }
