@@ -55,6 +55,8 @@ private:
     LogManager();
 
     int strToDests(const char *) const;
+    void writeMessage(int dests, long ts, char s, const char *group, const char *file, int line, const char *msg);
+    void fileTopTail(bool top);
 
 private:
     // has the log been configured, all messages are queued until this happens
@@ -128,7 +130,7 @@ LogManager::LogManager()
 
 LogManager::~LogManager()
 {
-    // TODO - close the logfile with a message and time of completion
+    fileTopTail(false);
 }
 
 int LogManager::strToDests(const char *fstr) const
@@ -266,11 +268,12 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
         if (lf->good()) {
             std::swap(logFile, lf);
         }
+        fileTopTail(true);
     }
 
     // Self-logging of status and filter info!
     int fid = Logger::INVALID_FILTER;
-    (void)record(fid, "logger", startTime, "", 0, Severity::lgrSTATUS, "Log started", true); // TODO - add time
+    (void)record(fid, "logger", startTime, "", 0, Severity::lgrSTATUS, "Log started", true);
     // TODO - report the filters and destinations that have been configured
 
     // Now process any messages that were recorded before configuration was ready
@@ -332,13 +335,31 @@ int LogManager::record(int &fid, const char* group, time_point tp, const char* f
             n -= srcFilePrefixLength;
             if (n > 40) file += (n - 40);
         }
-        auto logline = fmt::format("{:>7}|{}|{:<8}|{:<40}|{:>3}|{}", d.count(), sch[s], group, file, line, msg);
-        if (dests & Dest::STDERR) std::cerr << logline << std::endl;
-        if (dests & Dest::STDOUT) std::cout << logline << std::endl;
-        if (logFile && (dests & Dest::FILE)) (*logFile) << logline << std::endl;
+        writeMessage(dests, d.count(), sch[s], group, file, line, msg.c_str());
         if (s == Severity::lgrFATAL) throw std::runtime_error(msg);
     }
     return f.severityMask;
+}
+
+void LogManager::writeMessage(int dests, long ts, char s, const char *group, const char *file, int line, const char *msg)
+{
+    auto logline = fmt::format("{:>7}|{}|{:<8}|{:<40}|{:>3}|{}", ts, s, group, file, line, msg);
+    if (dests & Dest::STDERR) std::cerr << logline << std::endl;
+    if (dests & Dest::STDOUT) std::cout << logline << std::endl;
+    if (logFile && (dests & Dest::FILE)) (*logFile) << logline << std::endl;
+}
+
+void LogManager::fileTopTail(bool top)
+{
+    if (logFile) {
+        time_t now = time(nullptr);
+        tm* local = localtime(&now);
+        char tf[24];
+        strftime(tf, sizeof(tf), "%Y-%m-%d %H:%M:%S", local);
+        char msg[40];
+        snprintf(msg, sizeof(msg), "Log %s at %s", top ? "opened" : "closed", tf);
+        writeMessage(Dest::FILE, 0, 'X', "", "", 0, msg);
+    }
 }
 
 LogManager::Backlog::Backlog(const char* g, const char* f, const int l, Severity s, const std::string &m)

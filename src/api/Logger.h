@@ -96,13 +96,13 @@ class Logger
 public:
     /// @brief Contruct a Logger to record activities and events of interest.
     /// @param group The group name for this logger, used in filtering.
-    Logger(const char *group = "null");
+    Logger(const char *group = "undef");
 
-    /// @brief Change the group for this logger object (usually done at construction).
+    /// @brief Change the group for this logger object (if not set in constructor).
     /// @param group The group name for this logger, used in filtering.
     void setGroup(const char *group);
 
-    /// @brief Record a message reporting the state of play. Macros are preferred in most instances.
+    /// @brief Record a message reporting internal state. Wrapper macros are preferred in most instances.
     /// @param file The source file for the code generating the message.
     /// @param line The line number in the source file where the message is logged.
     /// @param s The severity of the message.
