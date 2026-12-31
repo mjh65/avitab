@@ -164,7 +164,7 @@ void logMsg(const char *group, const char *file, const int line, Severity s, con
 /// @param appName name of the app: used for the log and filter settings file
 /// @param logDir directory path: where to store the log file and find the filter settings file
 /// @param rotate number of previous log files to keep
-/// @param defaultFilter setting for the default filter in case no others are defined
+/// @param defaultFilter default output destinations for the severities ERROR -> DETAIL (FATAL not included)
 void configure(const char *appName, const std::filesystem::path &logDir, std::vector<const char *> &defaultFilter, unsigned rotate = 0);
 
 } // namespace lgr

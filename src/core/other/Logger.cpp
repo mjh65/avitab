@@ -81,9 +81,9 @@ private:
     {
         int const id;               // is also the index in the filters vector
         int const severityMask;     // summary of which categories are being recorded
-        std::string const pattern;  // the pattern string from the configuration
+        std::string const regex;    // the regex pattern from the configuration
         std::vector<int> dests;     // each entry refers to a severity category
-        Filter(int i, int m, const std::string p) : id(i), severityMask(m), pattern(p) { }
+        Filter(int i, int m, const std::string p) : id(i), severityMask(m), regex(p) { }
     };
     std::vector<Filter> filters;
 
@@ -151,9 +151,13 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
 
     // Create the default vector of destinations for each severity.
     std::vector<int> defaultDests;
+    // FATAL messages are always sent to stderr and the file
+    defaultDests.push_back(Dest::STDERR | Dest::FILE);
+    // populate from ERROR in turn from the provided defaults
     for (auto& f: defaultFilter) {
         defaultDests.push_back(strToDests(f));
     }
+    // remaining severities are configured to be ignored
     while (defaultDests.size() <= lgrDETAIL) {
         defaultDests.push_back(0);
     }
@@ -175,9 +179,10 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
             try {
                 std::vector<std::string> filter;
                 auto fc = fci.value(); // fc is a filter configuration
-                nlohmann::json pattern(fc.at("/pattern"_json_pointer));   // pattern is a required key
-                filter.push_back(pattern);
-                for (auto s : { "/FATAL", "/ERROR", "/WARNING", "/STATUS", "/INFO", "/DETAIL" }) {
+                nlohmann::json re(fc.at("/regex"_json_pointer));   // regex is a required key
+                filter.push_back(re);
+                filter.push_back(""); // no override for FATAL messages
+                for (auto s : { "/error", "/warning", "/status", "/info", "/detail" }) {
                     nlohmann::json::json_pointer k(s);
                     filter.push_back(fc.contains(k) ? fc.at(k) : "");    // severity keys are optional
                 }
@@ -195,12 +200,10 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
             auto dsts = defaultDests; // filter severity destinations start as copy of defaults
             for (int s = 0; s <= Severity::lgrDETAIL; ++s) {
                 if (fi[s+1].size()) {
-                    auto d = strToDests(fi[s+1].c_str());
-                    if (d) {
-                        active |= (1 << s);
-                    }
-                    dsts.push_back(d);
+                    // override default
+                    dsts[s] = strToDests(fi[s+1].c_str());
                 }
+                active |= dsts[s] ? (1 << s) : 0;
             }
             Filter f((int)filters.size(), active, fi[0]);
             f.dests = dsts;
@@ -211,9 +214,7 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
     // Append the catch-all filter 
     int active = 0;
     for (int s = 0; s <= Severity::lgrDETAIL; ++s) {
-        if (defaultDests[s]) {
-            active |= (1 << s);
-        }
+        active |= defaultDests[s] ? (1 << s) : 0;
     }
     Filter catchAll((int)filters.size(), active, ".*");
     catchAll.dests = defaultDests;
@@ -273,8 +274,22 @@ void LogManager::configure(const char *appName, const std::filesystem::path &log
 
     // Self-logging of status and filter info!
     int fid = Logger::INVALID_FILTER;
-    (void)record(fid, "logger", startTime, "", 0, Severity::lgrSTATUS, "Log started", true);
-    // TODO - report the filters and destinations that have been configured
+    (void)record(fid, "logger", startTime, "", 0, Severity::lgrINFO, fmt::format("Logger configured with {} filters", filters.size()), true);
+    for (int i = 0; i < filters.size(); ++i) {
+        auto &f = filters[i];
+        auto m = fmt::format("Filter {}: regex /{}/, ", i, f.regex);
+        static const char *sstr[] = { "", "error", "warning", "status", "info", "detail" };
+        for (int s = Severity::lgrERROR; s <= Severity::lgrDETAIL; ++s) {
+            m += sstr[s]; m += "->";
+            m += (f.dests[s] & Dest::FILE) ? "file+" : "";
+            m += (f.dests[s] & Dest::STDOUT) ? "stdout+" : "";
+            m += (f.dests[s] & Dest::STDERR) ? "stderr+" : "";
+            m += (f.dests[s] == 0) ? "dev/null+" : "";
+            m.back() = ',';
+        }
+        m.back() = '.';
+        (void)record(fid, "logger", startTime, "", 0, Severity::lgrINFO, m, true);
+    }
 
     // Now process any messages that were recorded before configuration was ready
     while (1) {
@@ -307,13 +322,13 @@ int LogManager::record(int &fid, const char* group, time_point tp, const char* f
         return Logger::INVALID_MASK;
     }
 
-    // If the filter ID is < 0 then we need to find the filter whose
-    // pattern is the longest one that matches the logger's name
+    // If the filter ID is < 0 then we need to find the first filter whose regex
+    // matches the group name
     if ((fid < 0) || (fid >= filters.size())) {
         fid = filters.size() - 1;
         for (auto& f : filters) {
             try {
-                std::regex fre(f.pattern);
+                std::regex fre(f.regex);
                 if (std::regex_match(group, fre)) {
                     fid = f.id;
                     break;

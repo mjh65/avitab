@@ -32,7 +32,7 @@ int main() {
         // Using the stack so we can debug destructors with log messages
         auto simDriver = std::make_shared<MsfsAddonSimDriver>();
 
-        std::vector<const char *> filters = { "2F", "2F", "1F", "1F", "N", "N" };
+        std::vector<const char *> filters = { "2F", "1F", "1F", "N", "N" };
         lgr::configure("Avitab_MSFS", simDriver->getDataRootPath(), filters, 3);
         LOGDs("Main thread has id %d", std::this_thread::get_id());
 

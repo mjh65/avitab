@@ -18,6 +18,7 @@
 #include <memory>
 #include <thread>
 #include <iostream>
+#include <fmt/core.h>
 #include "Settings.h"
 #include "sim/mock/MockSimDriver.h"
 #include "ui/glfw/GlfwUiDriver.h"
@@ -27,13 +28,15 @@
 #define LGRGRP "main"
 
 int main() {
+    LOGSs(fmt::format("Start of main() for desktop app, before log configure"));
     crash::registerHandler([] () {return 0;});
 
     try {
+        LOGSs(std::string("Start of try() for desktop app, before log configure"));
         // Using the heap so we can debug destructors with log messages
         auto simDriver = std::make_shared<MockSimDriver>();
 
-        std::vector<const char *> filters = { "2F", "2F", "1F", "1F", "N", "N" };
+        std::vector<const char *> filters = { "2F", "1F", "1F", "N", "N" };
         lgr::configure("AvitabDesktop", simDriver->getDataRootPath(), filters, 3);
         LOGDs("Main thread has id %d", std::this_thread::get_id());
 

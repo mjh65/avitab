@@ -269,7 +269,7 @@ void XPLMGetNavAidInfo(XPLMNavRef, XPLMNavType *, float *, float *, float *, int
 
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
-    std::vector<const char *> filters = { "F", "F", "F", "F", "F", "F" };
+    std::vector<const char *> filters = { "F", "F", "F", "F", "F" };
     lgr::configure("TcasTest", std::filesystem::current_path(), filters);
     try { runTest(argv[1]); }
     catch (const std::exception &e) { std::cerr << e.what() << '\n'; return 1; }
