@@ -26,7 +26,8 @@
 
 namespace xdata {
 
-FMSLoader::FMSLoader(navdb::NavDatabase *navdb):
+FMSLoader::FMSLoader(navdb::NavDatabase *navdb)
+:   lgr::Logger("navldxp"),
     world(navdb)
 {
 }

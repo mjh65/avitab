@@ -32,7 +32,8 @@ bool ChartFoxAPI::isSupported() {
     return (strlen(CHARTFOX_CLIENT_ID) > 0);
 }
 
-ChartFoxAPI::ChartFoxAPI(const std::filesystem::path &cacheDirectory):
+ChartFoxAPI::ChartFoxAPI(const std::filesystem::path &cacheDirectory)
+:   lgr::Logger("chartfox"),
     cacheDirectory(cacheDirectory),
     oauth(std::make_shared<ChartFoxOAuth2Client>(CHARTFOX_CLIENT_ID))
 {
@@ -166,7 +167,7 @@ void ChartFoxAPI::loadChart(std::shared_ptr<ChartFoxChart> chart) {
             chartGeoref = nlohmann::to_string(respJson.at("georefs"));
             chart->setURL(chartUrl);
             chart->setCalibrationMetadata(chartGeoref);
-            LOGI("georefs=%s", chartGeoref.c_str());
+            LOGD("georefs=%s", chartGeoref.c_str());
         } catch (const std::exception &e) {
             LOGW("Unable to obtain URL for chart: %s, %s", chart->getICAO().c_str(), chart->getName().c_str());
             return;

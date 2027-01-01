@@ -41,7 +41,9 @@ typedef int socklen_t;
 
 namespace navigraph {
 
-AuthServer::AuthServer() {
+AuthServer::AuthServer()
+:   lgr::Logger("navigrph")
+{
 }
 
 void AuthServer::setAuthCallback(AuthCallback cb) {

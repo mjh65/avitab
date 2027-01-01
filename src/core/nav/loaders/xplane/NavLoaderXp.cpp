@@ -33,7 +33,8 @@
 
 namespace xdata {
 
-XplaneNavDataLoader::XplaneNavDataLoader(const navdb::NavDbManager & parent, const std::filesystem::path & xpir) :
+XplaneNavDataLoader::XplaneNavDataLoader(const navdb::NavDbManager & parent, const std::filesystem::path & xpir)
+:   lgr::Logger("navldxp"),
     owner(parent),
     xpInstallRoot(xpir),
     xpVersion(0)
@@ -55,11 +56,11 @@ XplaneNavDataLoader::XplaneNavDataLoader(const navdb::NavDbManager & parent, con
     } else {
         navDataPath = xpInstallRoot/"Resources"/"default data";
     }
-    LOGI("Loading %s NAV data from X-Plane v%d installation @ %s", custom?"custom":"default", xpVersion, xpInstallRoot.string().c_str());
+    LOGS("Loading %s NAV data from X-Plane v%d installation @ %s", custom?"custom":"default", xpVersion, xpInstallRoot.string().c_str());
 }
 
 void XplaneNavDataLoader::discoverSceneries() {
-    LOGD("Discovering user sceneries...");
+    LOGI("Discovering user sceneries...");
     try {
         SceneryIndexParser parser(xpInstallRoot/"Custom Scenery"/"scenery_packs.ini");
         parser.setAcceptor([this](const std::filesystem::path &entry) {
@@ -89,12 +90,12 @@ void XplaneNavDataLoader::load() {
     loadAirways();
     loadProcedures();
     // ISSUE - load user additions, see https://github.com/TeamAvitab/avitab/issues/58
-    LOGD("Building NAV data indices...");
+    LOGI("Building NAV data indices...");
     xpnavdb->buildGeoIndex();
 
     auto duration = std::chrono::steady_clock::now() - startAt;
     auto millis = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
-    LOGI("Loaded NAV data in %.2f seconds", millis / 1000.0f);
+    LOGS("Loaded NAV data in %.2f seconds", millis / 1000.0f);
 }
 
 bool XplaneNavDataLoader::shouldCancelLoading() {

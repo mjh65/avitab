@@ -24,7 +24,8 @@
 
 namespace img {
 
-TileCache::TileCache(std::shared_ptr<TileSource> source):
+TileCache::TileCache(std::shared_ptr<TileSource> source)
+:   lgr::Logger("image"),
     tileSource(source)
 {
     loaderThread = std::make_unique<std::thread>(&TileCache::loadLoop, this);

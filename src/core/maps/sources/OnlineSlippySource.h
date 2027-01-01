@@ -19,10 +19,12 @@
 
 #include "image/stitcher/TileSource.h"
 #include "maps/Downloader.h"
+#include "Logger.h"
 
 namespace maps {
 
-class OnlineSlippySource: public img::TileSource {
+class OnlineSlippySource : public img::TileSource, public lgr::Logger
+{
 public:
     OnlineSlippySource(std::vector<std::string> tileServers, std::string url,
            size_t minZoom, size_t maxZoom, size_t tileWidth, size_t tileHeight,

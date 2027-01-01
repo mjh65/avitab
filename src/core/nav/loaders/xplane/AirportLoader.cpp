@@ -96,7 +96,8 @@ inline navdb::SurfaceMaterial mapToSurfaceMaterial(AirportData::SurfaceCode c) {
     return runwaySurfaceMap[(size_t)c];
 }
 
-AirportLoader::AirportLoader(XplaneNavDataLoader * mgr):
+AirportLoader::AirportLoader(XplaneNavDataLoader * mgr)
+:   lgr::Logger("navldxp"),
     loadMgr(mgr),
     world(mgr->getDatabase())
 {

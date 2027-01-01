@@ -51,7 +51,7 @@ public:
     static const int INITIAL_WIDTH = 800;
     static const int INITIAL_HEIGHT = 480;
 
-    UiDriverBase();
+    UiDriverBase(const char *logGroup);
     virtual ~UiDriverBase();
 
 public: // API must be implemented by derived class

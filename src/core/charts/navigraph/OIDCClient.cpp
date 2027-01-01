@@ -28,9 +28,11 @@ const char* LoginException::what() const noexcept {
     return "Login required";
 }
 
-OIDCClient::OIDCClient(const std::string &clientId, const std::string &cryptedClientSecret):
+OIDCClient::OIDCClient(const std::string &clientId, const std::string &cryptedClientSecret)
+:   lgr::Logger("navigrph"),
     clientId(clientId)
 {
+    restClient.setLogGroup("nvgroidc");
     server.setAuthCallback([this] (const std::map<std::string, std::string> &reply) { onAuthReply(reply); });
     if (!cryptedClientSecret.empty()) {
         clientSecret = crypto.aesDecrypt(cryptedClientSecret,

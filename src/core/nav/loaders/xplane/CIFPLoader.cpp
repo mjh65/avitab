@@ -25,7 +25,8 @@
 
 namespace xdata {
 
-CIFPLoader::CIFPLoader(XplaneNavDataLoader * mgr):
+CIFPLoader::CIFPLoader(XplaneNavDataLoader * mgr)
+:   lgr::Logger("navldxp"),
     loadMgr(mgr),
     world(mgr->getDatabase())
 {
@@ -37,7 +38,7 @@ void CIFPLoader::load(std::shared_ptr<navdb::AirportModel> airport, const std::f
         try {
             onProcedureLoaded(airport, cifp);
         } catch (const std::exception &e) {
-            LOGW("CIFP error in %s: %s", cifp.id.c_str(), e.what());
+            LOGI("CIFP error in %s: %s", cifp.id.c_str(), e.what());
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");

@@ -24,12 +24,16 @@
 
 namespace img {
 
-Rasterizer::Rasterizer(const std::filesystem::path &utf8Path) {
+Rasterizer::Rasterizer(const std::filesystem::path &utf8Path)
+:   lgr::Logger("mupdf")
+{
     initFitz();
     loadFile(utf8Path);
 }
 
-Rasterizer::Rasterizer(const std::vector<uint8_t> &data, const std::string type) {
+Rasterizer::Rasterizer(const std::vector<uint8_t> &data, const std::string type)
+:   lgr::Logger("mupdf")
+{
     initFitz();
     loadMemory(data, type);
 }

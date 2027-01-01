@@ -22,7 +22,9 @@
 
 namespace navigraph {
 
-NavigraphChart::NavigraphChart(const nlohmann::json &json) {
+NavigraphChart::NavigraphChart(const nlohmann::json &json)
+:   lgr::Logger("navigrph")
+{
     fileDay = json.at("file_day");
     fileNight = json.at("file_night");
     icao = json.at("icao_airport_identifier");

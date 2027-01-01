@@ -27,17 +27,20 @@ namespace maps {
 OnlineSlippySource::OnlineSlippySource(
         std::vector<std::string> tileServers, std::string url,
         size_t minZoom, size_t maxZoom, size_t tileWidth, size_t tileHeight,
-        std::string copyrightInfo, std::string name, std::string protocol):
+        std::string copyrightInfo, std::string name, std::string protocol)
+:   lgr::Logger("slpymap"),
     name(name),
     tileServers(tileServers),
     minZoom(minZoom),
     maxZoom(maxZoom),
     tileWidth(tileWidth),
     tileHeight(tileHeight),
-    copyrightInfo(copyrightInfo) {
+    copyrightInfo(copyrightInfo)
+{
+    downloader.setLogGroup("slpymap");
 
     if (this->tileServers.size() == 0) {
-        throw std::runtime_error("no tile servers. A minimum of one tile server is required");
+        LOGF("no tile servers. A minimum of one tile server is required");
     }
 
     // Ensure we have a leading forward slash in the url.
@@ -48,7 +51,6 @@ OnlineSlippySource::OnlineSlippySource(
     } else {
         this->url = url;
     }
-
 
     this->protocol = protocol;
     // Convert the protocol to lower case. Although casing doesn't matter

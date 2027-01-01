@@ -27,7 +27,8 @@
 
 namespace xdata {
 
-NavaidLoader::NavaidLoader(XplaneNavDataLoader* mgr):
+NavaidLoader::NavaidLoader(XplaneNavDataLoader* mgr)
+:   lgr::Logger("navldxp"),
     loadMgr(mgr),
     world(mgr->getDatabase())
 {
@@ -39,7 +40,7 @@ void NavaidLoader::load(const std::filesystem::path& file) {
         try {
             onNavaidLoaded(data);
         } catch (const std::exception &e) {
-            LOGW("Can't parse navaid %s: %s", data.id.c_str(), e.what());
+            LOGI("Can't parse navaid %s: %s", data.id.c_str(), e.what());
         }
         if (loadMgr->shouldCancelLoading()) {
             throw std::runtime_error("Cancelled");

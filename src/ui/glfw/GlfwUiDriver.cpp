@@ -23,7 +23,9 @@
 #include <stdexcept>
 #include <chrono>
 
-GlfwUiDriver::GlfwUiDriver() {
+GlfwUiDriver::GlfwUiDriver()
+:   avitab::UiDriverBase("glfwdrv")
+{
 }
 
 void GlfwUiDriver::start(std::shared_ptr<avitab::Settings> s, std::shared_ptr<avitab::AviTabCore> core) {

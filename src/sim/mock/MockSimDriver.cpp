@@ -21,7 +21,9 @@
 #include "Logger.h"
 #include "platform/Platform.h"
 
-MockSimDriver::MockSimDriver() : ToolSimDriver() {
+MockSimDriver::MockSimDriver()
+:   ToolSimDriver("simmock")
+{
 }
 
 void MockSimDriver::start(std::shared_ptr<avitab::Settings> prefs, std::shared_ptr<avitab::AviTabCore> core) {

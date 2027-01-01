@@ -19,7 +19,9 @@
 #include "platform/Platform.h"
 #include <list>
 
-ToolSimDriver::ToolSimDriver() : SimDriverBase() {
+ToolSimDriver::ToolSimDriver(const char *logGroup)
+:   SimDriverBase(logGroup)
+{
     xplaneRootPath = findXPlaneInstallationPath();
     ourPath = platform::getExectuablePath();
 }

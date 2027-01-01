@@ -28,6 +28,7 @@ namespace maps {
 class Calibration : public lgr::Logger
 {
 public:
+    Calibration() : lgr::Logger("calibrtn") { }
     void setPoint1(double x, double y, world::Location loc);
     void setPoint2(double x, double y, world::Location loc);
     void setPoint3(double x, double y, world::Location loc);

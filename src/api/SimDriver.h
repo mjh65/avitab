@@ -43,7 +43,7 @@ class AviTabCore;
 class SimDriverBase : public lgr::Logger
 {
 public:
-    SimDriverBase();
+    SimDriverBase(const char *logGroup);
     virtual ~SimDriverBase() = default;
 
     // Can be called from any thread

@@ -35,7 +35,8 @@ constexpr static bool DBG_OVERLAYS = false;
 
 namespace maps {
 
-OverlayedMap::OverlayedMap(std::shared_ptr<img::Stitcher> stitchedMap, std::shared_ptr<OverlayConfig> overlays):
+OverlayedMap::OverlayedMap(std::shared_ptr<img::Stitcher> stitchedMap, std::shared_ptr<OverlayConfig> overlays)
+:   lgr::Logger("mapovrly"),
     mapImage(stitchedMap->getPreRotatedImage()),
     tileSource(stitchedMap->getTileSource()),
     stitcher(stitchedMap),

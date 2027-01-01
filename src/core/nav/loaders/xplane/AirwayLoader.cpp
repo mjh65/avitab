@@ -24,7 +24,8 @@
 
 namespace xdata {
 
-AirwayLoader::AirwayLoader(XplaneNavDataLoader * mgr):
+AirwayLoader::AirwayLoader(XplaneNavDataLoader * mgr)
+:   lgr::Logger("navldxp"),
     loadMgr(mgr),
     world(mgr->getDatabase())
 {

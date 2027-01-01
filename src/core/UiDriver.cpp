@@ -22,7 +22,8 @@
 
 namespace avitab {
 
-UiDriverBase::UiDriverBase()
+UiDriverBase::UiDriverBase(const char *logGroup)
+:   lgr::Logger(logGroup)
 {
     resize(INITIAL_WIDTH, INITIAL_HEIGHT);
 }

@@ -42,6 +42,7 @@ private:
     int fontSize = 28;
     FT_Library ft{};
     FT_Face fontFace{};
+    static bool fallbackWarned;
 
     std::vector<uint8_t> fontData;
     uint32_t color = 0x808080;

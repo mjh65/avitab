@@ -25,7 +25,8 @@
 
 
 XPlaneUiDriver::XPlaneUiDriver()
-:   appCloseRequested(false)
+:   avitab::UiDriverBase("xpuidrv"),
+    appCloseRequested(false)
 {
     xdata::DataRefImport<bool> initialVrState("sim/graphics/VR/enabled", false);
     isVrEnabled = initialVrState;

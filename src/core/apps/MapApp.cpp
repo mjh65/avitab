@@ -38,6 +38,7 @@ MapApp::MapApp(FuncsPtr funcs):
     updateTimer(std::bind(&MapApp::onTimer, this), 200),
     trackMode(*this)
 {
+    setLogGroup("mapapp");
     overlayConfig = std::make_shared<maps::OverlayConfig>();
     auto settings = api().getSettings();
     appConfig.init(settings, "/map", [this] () { onAppConfigChanged(); });
@@ -264,7 +265,7 @@ void MapApp::selectOnlineMaps(bool interactive) {
     // Parse the config content
     try {
         const auto &mapConfig = nlohmann::json::parse(mapConfigFstream);
-        LOGD("Found %u maps in %s", mapConfig.size(), mapConfigPath.string().c_str());
+        LOGI("Found %u maps in %s", mapConfig.size(), mapConfigPath.string().c_str());
 
         uint32_t i = 0;
         for (const auto &item : mapConfig.items()){

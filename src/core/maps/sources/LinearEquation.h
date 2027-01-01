@@ -25,6 +25,7 @@ namespace maps {
 class LinearEquation : public lgr::Logger
 {
 public:
+    LinearEquation() : lgr::Logger("linreqtn") { }
 
     void   initialiseFrom3PointsW2P(double px1, double py1, double wx1, double wy1,
                                     double px2, double py2, double wx2, double wy2,

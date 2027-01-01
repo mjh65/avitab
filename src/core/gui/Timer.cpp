@@ -21,7 +21,8 @@
 
 namespace avitab {
 
-Timer::Timer(TimerFunc callback, int periodMs):
+Timer::Timer(TimerFunc callback, int periodMs)
+:   lgr::Logger("gui"),
     func(callback)
 {
     LOGD("Creating timer in thread %d", std::this_thread::get_id());

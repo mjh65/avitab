@@ -27,7 +27,10 @@
 
 namespace apis {
 
-ChartService::ChartService(const std::filesystem::path &programPath, const std::vector<std::string> remote_georefs_urls) {
+ChartService::ChartService(const std::filesystem::path &programPath, const std::vector<std::string> remote_georefs_urls)
+:   lgr::Logger("chartsvc")
+{
+    downloader.setLogGroup("chartsvc");
     try {
         navigraph = std::make_shared<navigraph::NavigraphAPI>(programPath / "Navigraph");
         useNavigraph = true;
@@ -86,7 +89,7 @@ std::vector<uint8_t> ChartService::downloadGeorefZip(const std::string &remote_g
         return {};
     }
 
-    LOGI("Downloaded TeamAvitab georef data %d bytes", zipBlob.size());
+    LOGS("Downloaded TeamAvitab georef data %d bytes", zipBlob.size());
     return zipBlob;
 }
 

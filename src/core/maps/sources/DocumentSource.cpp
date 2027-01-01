@@ -24,18 +24,20 @@
 namespace maps {
 
 DocumentSource::DocumentSource(const std::filesystem::path& file)
-:   rasterizer(file)
+:   lgr::Logger("docsrc"),
+    rasterizer(file)
 {
 }
  
 DocumentSource::DocumentSource(const std::vector<uint8_t> &data, const std::string type)
-:   rasterizer(data, type)
+:   lgr::Logger("docsrc"),
+    rasterizer(data, type)
 {
 }
 
 void DocumentSource::loadProvidedCalibrationMetadata(std::string calibrationMetadata) {
     if ((calibrationMetadata == "") || (calibrationMetadata == "[]")) {
-        LOGW("No calibration metadata");
+        LOGI("No calibration metadata");
     } else {
         calibration.fromJsonString(calibrationMetadata, rasterizer.getAspectRatio(0));
         rotateAngle = calibration.getPreRotate();

@@ -21,7 +21,6 @@
 #include "widgets/Keyboard.h"
 #include "platform/Platform.h"
 #include "Logger.h"
-#define LGRGRP "lvgl"
 
 namespace avitab {
 
@@ -32,12 +31,14 @@ lv_indev_drv_t inputDriver;
 std::vector<uint32_t> tmpBuffer;
 }
 
-LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
+LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv)
+:   lgr::Logger("lvgltk"),
     driver(drv)
 {
     static bool lvglIsInitialized = false;
     if (!lvglIsInitialized) {
         // LVGL does not support de-initialization so we can only do this once
+        #define LGRGRP "lvgllib"
         lv_log_register_print_cb([] (lv_log_level_t level, const char *file, uint32_t line, const char *msg) {
             switch (level) {
                 case LV_LOG_LEVEL_WARN:
@@ -51,6 +52,7 @@ LVGLToolkit::LVGLToolkit(std::shared_ptr<UiDriverBase> drv):
                     break;
             }
         });
+        #undef LGRGRP
 
         lv_init();
 

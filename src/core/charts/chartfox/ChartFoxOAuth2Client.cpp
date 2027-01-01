@@ -30,8 +30,10 @@ const char* LoginException::what() const noexcept
 }
 
 ChartFoxOAuth2Client::ChartFoxOAuth2Client(const std::string &ci)
-:   clientId(ci)
+:   lgr::Logger("cfxoauth"),
+    clientId(ci)
 {
+    restClient.setLogGroup("cfxoauth");
     server.setAuthCallback([this] (const std::string &reply) { onAuthReply(reply); });
 }
 

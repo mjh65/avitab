@@ -36,7 +36,9 @@
 #define LGRGRP "xpsim"
 
 XPlaneSimDriver::XPlaneSimDriver()
-:   isStarted(false), isEnabled(false)
+:   avitab::SimDriverBase("simxp"),
+    isStarted(false),
+    isEnabled(false)
 {
     // Constructed in XPluginStart, which also calls start(). Initialisation is partly here, mostly in start().
     pluginPath = getPluginPath();

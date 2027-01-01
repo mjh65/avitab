@@ -23,7 +23,9 @@
 
 namespace chartfox {
 
-ChartFoxChart::ChartFoxChart(const nlohmann::json &json, int icode) {
+ChartFoxChart::ChartFoxChart(const nlohmann::json &json, int icode)
+:   lgr::Logger("chartfox")
+{
     icao = json.at("airport_icao");
     id = json.at("id");
     name = json.at("name");
@@ -46,7 +48,7 @@ ChartFoxChart::ChartFoxChart(const nlohmann::json &json, int icode) {
         case 6:  category = apis::ChartCategory::APP; break;
         case 7:  category = apis::ChartCategory::APP; break;
         case 99: category = apis::ChartCategory::OTHER; break;
-        default: LOGE("UNKNOWN CATEGORY ID: %d", catNum);
+        default: LOGI("Unknown category ID: %d", catNum);
     }
 }
 

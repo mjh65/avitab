@@ -27,7 +27,8 @@
 
 namespace navigraph {
 
-NavigraphAPI::NavigraphAPI(const std::filesystem::path &cacheDirectory):
+NavigraphAPI::NavigraphAPI(const std::filesystem::path &cacheDirectory)
+:   lgr::Logger("navigrph"),
     cacheDirectory(cacheDirectory),
     oidc(std::make_shared<OIDCClient>("charts-avitab", NAVIGRAPH_CLIENT_SECRET)),
     stamper("DejaVuSans.ttf")

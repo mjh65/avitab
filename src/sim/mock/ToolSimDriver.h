@@ -24,9 +24,10 @@
  * currently the XPlane stand-alone application (used for testing) and the MS
  * Flight Simulator in-game panel server for Avitab.
  */
-class ToolSimDriver : public avitab::SimDriverBase {
+class ToolSimDriver : public avitab::SimDriverBase
+{
 public:
-    ToolSimDriver();
+    ToolSimDriver(const char *logGroup);
     virtual ~ToolSimDriver() = default;
 
     std::filesystem::path getProgramPath() override;

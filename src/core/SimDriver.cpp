@@ -23,8 +23,9 @@
 
 namespace avitab {
 
-SimDriverBase::SimDriverBase() {
-    
+SimDriverBase::SimDriverBase(const char *logGroup)
+:   lgr::Logger(logGroup)
+{
 }
 
 void SimDriverBase::resumeSimDriverJobs() {

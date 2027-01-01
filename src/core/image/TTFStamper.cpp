@@ -28,16 +28,21 @@ std::filesystem::path fontDir;
 
 namespace img {
 
-TTFStamper::TTFStamper(const std::filesystem::path &fontName) {
+TTFStamper::TTFStamper(const std::filesystem::path &fontName)
+:   lgr::Logger("image")
+{
     auto error = FT_Init_FreeType(&ft);
     if (error) {
-        throw std::runtime_error("Couldn't init freetype");
+        LOGF("Couldn't init freetype");
     }
 
     auto fontFile = fontDir / fontName;
     error = FT_New_Face(ft, fontFile.string().c_str(), 0, &fontFace);
     if (error) {
-        LOGD("Couldn't load desired font, using fallback font");
+        if (!fallbackWarned) {
+            LOGW("Couldn't load desired font, using fallback font");
+            fallbackWarned = true;
+        }
         loadInternalFont();
     }
     setSize(fontSize);
@@ -62,7 +67,7 @@ void TTFStamper::loadInternalFont() {
 
     auto error = FT_New_Memory_Face(ft, fontData.data(), fontData.size(), 0, &fontFace);
     if (error) {
-        throw std::runtime_error("Couldn't load font");
+        LOGF("Couldn't load font");
     }
 }
 
@@ -378,5 +383,7 @@ void Decode85(const unsigned char* src, unsigned char* dst) {
         dst += 4;
     }
 }
+
+bool TTFStamper::fallbackWarned = false;
 
 } /* namespace img */

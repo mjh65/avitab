@@ -26,7 +26,8 @@
 
 namespace xdata {
 
-FixLoader::FixLoader(XplaneNavDataLoader* mgr):
+FixLoader::FixLoader(XplaneNavDataLoader* mgr)
+:   lgr::Logger("navldxp"),
     loadMgr(mgr),
     world(mgr->getDatabase())
 {
