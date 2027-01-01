@@ -100,7 +100,7 @@ public:
 
     /// @brief Change the group for this logger object (if not set in constructor).
     /// @param group The group name for this logger, used in filtering.
-    void setGroup(const char *group);
+    void setLogGroup(const char *group);
 
     /// @brief Record a message reporting internal state. Wrapper macros are preferred in most instances.
     /// @param file The source file for the code generating the message.
@@ -135,7 +135,7 @@ private:
     mutable int fmask; // mutable to allow logMsg to be const.
 };
 
-inline void Logger::setGroup(const char *g)
+inline void Logger::setLogGroup(const char *g)
 {
     group = g;
     fid = INVALID_FILTER;
