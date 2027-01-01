@@ -55,7 +55,7 @@ private:
     LogManager();
 
     int strToDests(const char *) const;
-    void writeMessage(int dests, long ts, char s, const char *group, const char *file, int line, const char *msg);
+    void writeMessage(int dests, const char *file, int line, long ts, char s, const char *group, const char *msg);
     void fileTopTail(bool top);
 
 private:
@@ -344,21 +344,21 @@ int LogManager::record(int &fid, const char* group, time_point tp, const char* f
     if (dests) {
         auto d = std::chrono::duration_cast<std::chrono::milliseconds>(tp - startTime);
         const char* sch = "FEWSID";
-        auto n = strlen(file);
-        if (n >= srcFilePrefixLength) {
+        if (strlen(file) >= srcFilePrefixLength) {
             file += srcFilePrefixLength;
-            n -= srcFilePrefixLength;
-            if (n > 40) file += (n - 40);
         }
-        writeMessage(dests, d.count(), sch[s], group, file, line, msg.c_str());
+        writeMessage(dests, file, line, d.count(), sch[s], group, msg.c_str());
         if (s == Severity::lgrFATAL) throw std::runtime_error(msg);
     }
     return f.severityMask;
 }
 
-void LogManager::writeMessage(int dests, long ts, char s, const char *group, const char *file, int line, const char *msg)
+void LogManager::writeMessage(int dests, const char *file, int line, long ts, char s, const char *group, const char *msg)
 {
-    auto logline = fmt::format("{:>7}|{}|{:<8}|{:<40}|{:>3}|{}", ts, s, group, file, line, msg);
+    auto fileLine = fmt::format("{}:{}", file, line).c_str();
+    auto w = strlen(fileLine);
+    if (w > 48) fileLine += (w - 48);
+    auto logline = fmt::format("{:<48}|{:>7}|{}|{:<8}|{}", fileLine, ts, s, group, msg);
     if (dests & Dest::STDERR) std::cerr << logline << std::endl;
     if (dests & Dest::STDOUT) std::cout << logline << std::endl;
     if (logFile && (dests & Dest::FILE)) (*logFile) << logline << std::endl;
@@ -373,7 +373,7 @@ void LogManager::fileTopTail(bool top)
         strftime(tf, sizeof(tf), "%Y-%m-%d %H:%M:%S", local);
         char msg[40];
         snprintf(msg, sizeof(msg), "Log %s at %s", top ? "opened" : "closed", tf);
-        writeMessage(Dest::FILE, 0, 'X', "", "", 0, msg);
+        writeMessage(Dest::FILE, "", 0, 0, 'S', "", msg);
     }
 }
 

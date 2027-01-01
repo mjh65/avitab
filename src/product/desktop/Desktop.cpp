@@ -37,7 +37,7 @@ int main() {
         auto simDriver = std::make_shared<MockSimDriver>();
 
         std::vector<const char *> filters = { "2F", "1F", "1F", "N", "N" };
-        lgr::configure("AvitabDesktop", simDriver->getDataRootPath(), filters, 3);
+        lgr::configure("avitab_desktop", simDriver->getDataRootPath(), filters, 0);
         LOGDs("Main thread has id %d", std::this_thread::get_id());
 
         auto fname(simDriver->getSettingsDir() / "avitab.prf");
